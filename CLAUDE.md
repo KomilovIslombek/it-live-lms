@@ -237,3 +237,11 @@ Vite, some Tailwind and shadcn. Docker: theory from videos only.
   `C:\Users\i7\AppData\Local\Programs\DockerDesktop`).
 - curl over plain http still sends the `Secure` login cookie to
   `localhost`, so production-mode checks with `-c`/`-b` work locally.
+- Render does NOT auto-deploy on push here (found 2026-11-30): the
+  Blueprint was created from the public repo URL, so Render has no GitHub
+  webhook; pushes after 2026-11-27 never deployed. After each push, run
+  the Render MCP `trigger_deploy` on `srv-dc4nd6ajnfac73eoqgug`, then
+  check the bundle and the DB. The permanent fix is the owner's: connect
+  GitHub in Render (service → Settings → Build & Deploy → Repository).
+  `401` on `/api/v1/student/...` proves nothing: `requireAuth` answers
+  401 even for routes that don't exist.

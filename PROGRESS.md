@@ -176,8 +176,11 @@ its own session (card "Animated landing page for IT Live LMS").
 **Showcase refreshed 2026-11-30:** `docs/showcase/` now has 8 screenshots
 of the new screens (Uzbek UI), the cover with 181 tests / 21 tables, and a
 39 s walkthrough of the course builder, homework and exam; the old
-`docs/screenshots/` folder was removed. **Not pushed yet** (ask). Render
-redeploys on push; its database gets migration 002 on start.
+`docs/screenshots/` folder was removed. Pushed 2026-11-30 (`b502f2f..cf0db5a`). Render had not auto-deployed since
+2026-11-27 (no GitHub webhook, see CLAUDE.md); deployed by hand with
+`trigger_deploy` (`dep-dc6isl8u01pc73chrvqg`): live bundle has the new
+screens, "Migrations checked: 2" in the log, Render DB 21 tables / 19
+triggers with the data kept (6 courses, 10 users).
 
 **Order agreed with the request:** (1) homework submissions + grading
 (new table, migration 002, API, Postman); (2) admin/mentor content editor
