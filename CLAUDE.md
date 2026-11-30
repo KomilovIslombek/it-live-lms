@@ -135,6 +135,11 @@ Vite, some Tailwind and shadcn. Docker: theory from videos only.
   equivalent in encoding WIN1252", exit 3) and file 2 silently loads
   nothing. Always `export PGCLIENTENCODING=UTF8` before psql there.
   Docker init is not affected.
+- Claude's Bash tool drops backslashes from heredoc and `node -e` text
+  (a double backslash in a regex arrives as a single one), and `cat > file` without
+  a heredoc waits on stdin until the 2-minute timeout. Write scripts with
+  the Write tool and run them with `node <file>`. Also `pg_ctl start | tail`
+  never returns (postgres keeps the pipe open): run `pg_ctl` unpiped.
 - Bash heredocs containing SQL `DELETE FROM` text get blocked by the
   removal safety check; write such code with Write/Edit instead.
 - Stopping a scratch server: kill only its PID (find it by port), never

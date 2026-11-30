@@ -20,10 +20,14 @@ export function PaginationBar({
 
   return (
     <div className="flex items-center justify-between gap-4 text-sm text-muted-foreground">
-      <span>{total === 0 ? "No results" : `${from}–${to} of ${total}`}</span>
+      <span>
+        {total === 0
+          ? t("No results")
+          : t("{from}–{to} of {total}", { from, to, total })}
+      </span>
       <div className="flex items-center gap-2">
         <span className="hidden sm:inline">
-          Page {page} of {pages}
+          {t("Page {page} of {pages}", { page, pages })}
         </span>
         <Button
           variant="outline"

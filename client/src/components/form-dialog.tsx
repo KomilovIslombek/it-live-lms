@@ -42,7 +42,8 @@ import { useT } from "@/lib/i18n";
 export interface FieldSpec<T> {
   name: Path<T>;
   label: string;
-  kind: "text" | "textarea" | "number" | "file" | "files" | "select";
+  kind:
+    "text" | "password" | "textarea" | "number" | "file" | "files" | "select";
   placeholder?: string;
   hint?: string;
   accept?: string;
@@ -183,6 +184,10 @@ export function FormDialog<T extends FieldValues>({
                   ) : (
                     <Input
                       id={id}
+                      type={spec.kind === "password" ? "password" : undefined}
+                      autoComplete={
+                        spec.kind === "password" ? "new-password" : undefined
+                      }
                       inputMode={spec.kind === "number" ? "numeric" : undefined}
                       placeholder={spec.placeholder}
                       aria-invalid={!!error}

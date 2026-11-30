@@ -844,3 +844,38 @@ PostgreSQL, связанные через `DATABASE_URL`. Бесплатный �
 - **Карта мира** в синей полосе — точки на `<canvas>`, по ним бежит
   световая волна; цикл останавливается, когда полоса не видна
   ([IntersectionObserver](https://developer.mozilla.org/docs/Web/API/Intersection_Observer_API)).
+
+## 16. Пользователи по ролям, профиль и Excel
+
+- **Страницы по ролям, как в Figma.** В боковом меню группа
+  «Foydalanuvchilar» раскрывается ([Collapsible](https://ui.shadcn.com/docs/components/collapsible)):
+  все, менторы, администраторы, ассистенты, ученики. Это один компонент
+  `UsersPage` с пропсом `fixedRole`: роль просто подставляется в запрос
+  `GET /admin/users?role=mentor`. `key` у каждого маршрута сбрасывает
+  фильтры при переходе между ролями.
+- **Профиль пользователя** `/admin/users/:id` и **мой профиль**
+  `/<панель>/profile` используют один компонент `ProfileView`.
+  Редактирование — тот же `FormDialog`, что и в редакторе курса.
+- **Свой профиль — отдельный API** `/api/v1/profile`, а не
+  `/admin/users/:id`: его может звать любая роль, а id берётся из токена,
+  поэтому чужой профиль так не изменить. Схема `updateProfileSchema`
+  берёт из схемы пользователя только безопасные поля
+  ([zod `.pick()`](https://zod.dev/api#pick)); `phone`, `role`,
+  `status` zod просто отбрасывает.
+- **Смена пароля** требует текущий пароль: `bcrypt.compare` с хэшем из
+  базы. Ошибка приходит как `details.current_password`, и форма
+  показывает её под нужным полем. Токен не меняется, поэтому вход на этом
+  устройстве сохраняется.
+- **Excel** — `GET /admin/users/export`, библиотека
+  [write-excel-file](https://gitlab.com/catamphetamine/write-excel-file)
+  (одна зависимость, MIT). Те же фильтры, что у списка (общая функция
+  `filterUsers` в `user.service.ts`), без страниц, до 10 000 строк.
+  Заголовки на языке интерфейса (`lang`), первая строка закреплена,
+  дата в ташкентском времени (`to_char` в SQL). Браузер скачивает файл
+  обычной ссылкой `<a href download>`: cookie уходит сам, отдельный код
+  не нужен ([Content-Disposition](https://developer.mozilla.org/docs/Web/HTTP/Headers/Content-Disposition)).
+- **Число курсов** зависит от роли: у ментора — из `course_mentors`, у
+  ученика — из `user_courses` (`CASE` в SQL).
+- **Пустая строка = очистить поле.** Форма шлёт `""`, сервер превращает
+  его в `NULL` (email, job, info, ссылки). Фото: старый файл удаляется
+  только после того, как база сохранила новый путь.

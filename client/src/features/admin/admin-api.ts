@@ -1,5 +1,6 @@
 import {
   keepPreviousData,
+  queryOptions,
   useMutation,
   useQuery,
   useQueryClient,
@@ -22,7 +23,23 @@ export interface UserListItem {
   email: string | null;
   status: boolean;
   role: Role;
+  profile_img: string | null;
+  job: string | null;
+  courses_count: number;
   created_at: string;
+}
+
+export interface UserDetails extends Omit<UserListItem, "courses_count"> {
+  courses_count: number;
+  experience: number | null;
+  website: string | null;
+  info: string | null;
+  facebook: string | null;
+  telegram: string | null;
+  linkedin: string | null;
+  instagram: string | null;
+  github: string | null;
+  updated_at: string;
 }
 
 export interface Page {
@@ -36,6 +53,7 @@ export interface UsersQuery {
   limit: number;
   search?: string;
   role?: Role;
+  status?: "true" | "false";
 }
 
 export interface NewUser {
@@ -93,6 +111,7 @@ export interface CoursesQuery {
 export const adminKeys = {
   stats: ["admin", "stats"] as const,
   users: ["admin", "users"] as const,
+  user: (id: number) => ["admin", "users", "detail", id] as const,
   categories: ["admin", "categories"] as const,
   levels: ["admin", "levels"] as const,
   courses: ["admin", "courses"] as const,
@@ -145,6 +164,41 @@ export function useSetUserStatus() {
       api(`/admin/users/${id}`, { method: "PATCH", body: { status } }),
     onSuccess: () => invalidate(adminKeys.users, adminKeys.stats),
   });
+}
+
+export function userQuery(id: number) {
+  return queryOptions({
+    queryKey: adminKeys.user(id),
+    queryFn: () =>
+      api<{ user: UserDetails }>(`/admin/users/${id}`).then((r) => r.user),
+  });
+}
+
+export function useUser(id: number) {
+  return useQuery({ ...userQuery(id), enabled: id > 0 });
+}
+
+export function useUpdateUser(id: number) {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (body: FormData) =>
+      api<{ user: UserDetails }>(`/admin/users/${id}`, {
+        method: "PATCH",
+        body,
+      }),
+    onSuccess: () => invalidate(adminKeys.users, adminKeys.stats),
+  });
+}
+
+export function usersExportUrl(
+  filter: Omit<UsersQuery, "page" | "limit">,
+  lang: string,
+) {
+  const params = new URLSearchParams({ lang });
+  for (const [key, value] of Object.entries(filter)) {
+    if (value) params.set(key, value);
+  }
+  return `/api/v1/admin/users/export?${params}`;
 }
 
 export function useDeleteUser() {

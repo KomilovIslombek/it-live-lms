@@ -3,13 +3,22 @@ import {
   BadgeCheck,
   BookOpen,
   ChevronDown,
+  ChevronRight,
+  UserRound,
   LayoutGrid,
   Library,
   LogOut,
   Tags,
   Users,
 } from "lucide-react";
-import { NavLink, Outlet, useMatch, useNavigate } from "react-router";
+import {
+  Link,
+  NavLink,
+  Outlet,
+  useLocation,
+  useMatch,
+  useNavigate,
+} from "react-router";
 import { toast } from "sonner";
 import {
   Sidebar,
@@ -21,6 +30,9 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
@@ -39,23 +51,44 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { errorMessage } from "@/lib/api";
-import { initials } from "@/lib/format";
 import { languages, useI18n, useT, type Language } from "@/lib/i18n";
-import { useLogout, useMe, type Role } from "@/features/auth/auth-api";
+import {
+  homePathByRole,
+  useLogout,
+  useMe,
+  type Role,
+} from "@/features/auth/auth-api";
+import { UserAvatar } from "@/features/users/user-avatar";
 
 interface NavItem {
   to: string;
   label: string;
   icon: LucideIcon;
   end?: boolean;
+  children?: { to: string; label: string }[];
 }
 
 const navByRole: Record<Role, NavItem[]> = {
   admin: [
     { to: "/admin", label: "Dashboard", icon: LayoutGrid, end: true },
-    { to: "/admin/users", label: "Users", icon: Users },
+    {
+      to: "/admin/users",
+      label: "Users",
+      icon: Users,
+      children: [
+        { to: "/admin/users", label: "All users" },
+        { to: "/admin/mentors", label: "Mentors" },
+        { to: "/admin/admins", label: "Admins" },
+        { to: "/admin/assistants", label: "Assistants" },
+        { to: "/admin/students", label: "Students" },
+      ],
+    },
     { to: "/admin/courses", label: "Courses", icon: BookOpen },
     { to: "/admin/catalog", label: "Categories & levels", icon: Tags },
   ],
@@ -85,6 +118,49 @@ export function Logo() {
       <span className="font-medium text-white">live</span>
       <span className="ml-0.5 inline-block size-1.5 -translate-y-4 rounded-[1px] bg-[#3b82f6]" />
     </span>
+  );
+}
+
+function NavGroup({ item }: { item: NavItem }) {
+  const t = useT();
+  const { pathname } = useLocation();
+  const children = item.children ?? [];
+  const inside = children.some(
+    (c) => pathname === c.to || pathname.startsWith(`${c.to}/`),
+  );
+  return (
+    <Collapsible asChild defaultOpen={inside} className="group/collapsible">
+      <SidebarMenuItem>
+        <CollapsibleTrigger asChild>
+          <SidebarMenuButton
+            tooltip={t(item.label)}
+            isActive={inside}
+            className="h-11 gap-3 px-3 text-[15px]"
+          >
+            <item.icon />
+            <span>{t(item.label)}</span>
+            <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+          </SidebarMenuButton>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <SidebarMenuSub className="mt-1 gap-1">
+            {children.map((child) => (
+              <SidebarMenuSubItem key={child.to}>
+                <SidebarMenuSubButton
+                  asChild
+                  isActive={pathname === child.to}
+                  className="h-9 data-[active=true]:bg-[#3b82f6] data-[active=true]:text-white"
+                >
+                  <NavLink to={child.to} end>
+                    {t(child.label)}
+                  </NavLink>
+                </SidebarMenuSubButton>
+              </SidebarMenuSubItem>
+            ))}
+          </SidebarMenuSub>
+        </CollapsibleContent>
+      </SidebarMenuItem>
+    </Collapsible>
   );
 }
 
@@ -155,9 +231,13 @@ export function AppShell() {
           <SidebarGroup>
             <SidebarGroupContent>
               <SidebarMenu className="gap-1.5">
-                {navByRole[user.role].map((item) => (
-                  <NavItemLink key={item.to} item={item} />
-                ))}
+                {navByRole[user.role].map((item) =>
+                  item.children ? (
+                    <NavGroup key={item.to} item={item} />
+                  ) : (
+                    <NavItemLink key={item.to} item={item} />
+                  ),
+                )}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
@@ -177,11 +257,11 @@ export function AppShell() {
             </div>
             <DropdownMenu>
               <DropdownMenuTrigger className="flex h-10 items-center gap-2.5 rounded-lg bg-card px-2 pr-3 shadow-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-                <Avatar className="size-7">
-                  <AvatarFallback className="text-xs">
-                    {initials(user.full_name)}
-                  </AvatarFallback>
-                </Avatar>
+                <UserAvatar
+                  name={user.full_name}
+                  src={user.profile_img}
+                  className="size-7"
+                />
                 <span className="hidden text-left leading-tight md:block">
                   <span className="block max-w-40 truncate text-sm font-semibold">
                     {user.full_name}
@@ -203,6 +283,11 @@ export function AppShell() {
                 <div className="p-1 sm:hidden">
                   <LanguageSelect />
                 </div>
+                <DropdownMenuItem asChild>
+                  <Link to={`${homePathByRole[user.role]}/profile`}>
+                    <UserRound /> {t("My profile")}
+                  </Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem
                   onSelect={onLogout}
                   disabled={logout.isPending}

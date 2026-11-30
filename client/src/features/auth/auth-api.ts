@@ -9,6 +9,7 @@ export interface CurrentUser {
   full_name: string;
   status: boolean;
   role: Role;
+  profile_img: string | null;
 }
 
 export const meQueryKey = ["auth", "me"] as const;

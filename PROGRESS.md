@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 ## Current step (2026-11-26): React client MVP, done
 
@@ -144,10 +144,10 @@ upgrades the Figma plan.
 | Auth: Login, Registration (2), OTP (2), Reset password                                                                                                                                | Login only. Registration/OTP/reset need an SMS provider: not built                                                                                  |
 | 404                                                                                                                                                                                   | Built (own style)                                                                                                                                   |
 | Admin: Dashboard (2)                                                                                                                                                                  | Built; Figma shows 5 count cards (admins, mentors, assistants, students, courses), top bar with notifications, settings, language selector, profile |
-| Admin: Users → Mentors (7), Administrators (4), Assistants (5), Students (5)                                                                                                          | One combined users table; Figma has a page per role with create/edit/profile frames                                                                 |
+| Admin: Users → Mentors (7), Administrators (4), Assistants (5), Students (5)                                                                                                          | Built 2026-12-01: page per role, user profile page, edit dialog, Excel export                                                                       |
 | Admin: Courses (11), Course categories (5)                                                                                                                                            | Courses cards + create/edit; categories & levels page                                                                                               |
 | Admin: Sections (4), Lessons (4), Lesson materials/tasks/exams (12)                                                                                                                   | **API done, no screens**                                                                                                                            |
-| Admin: Profile (3)                                                                                                                                                                    | Not built                                                                                                                                           |
+| Admin: Profile (3)                                                                                                                                                                    | Built 2026-12-01 (`/admin/profile`; mentors and students have `/…/profile` too)                                                                     |
 | Admin: Payments (3), Comments (1)                                                                                                                                                     | Not built (no payments; no comments table)                                                                                                          |
 | Admin: Results (1)                                                                                                                                                                    | API done (`/courses/:id/results`), no screen                                                                                                        |
 | Mentor: Courses (10), Sections (2), "add in tabs" sections/lessons/materials/exams (8), Students (5), Assistants (5), Results (2), Questions/Q&A (2), Profile (3), Comments, Payments | My courses only; content API done; Q&A has no table                                                                                                 |
@@ -235,6 +235,28 @@ webhook); the live site serves it, `/api/v1/public/courses` answers, and
 the landing renders at 1440 and 390 px (3D hero, real courses and
 mentors). Showcase: `docs/showcase/00-landing*.{png,jpg}`, the cover now
 leads with the landing, README shows it first.
+
+### Users and profiles (2026-12-01, owner: "продолжай с оставшимися экранами из Figma")
+
+- Public pages (catalog, course page, about) handed to the landing session
+  (local_e9f17f3a), on its own branch/PR.
+- Built here: sidebar group Foydalanuvchilar → all / mentors / admins /
+  assistants / students (`UsersPage fixedRole`), status filter, search by
+  email too, avatars; `/admin/users/:id` profile page with edit (all fields,
+  new password, photo), activate, delete; `/<panel>/profile` for every role
+  (edit, change password); top bar shows the photo and a "My profile" item.
+- Server: `/api/v1/profile` (GET, PATCH, PATCH /password),
+  `GET /admin/users/export` (.xlsx, write-excel-file 4.1.1), list rows carry
+  `profile_img`, `job`, `courses_count` (mentor: course_mentors), `/auth/me`
+  carries `profile_img`, empty email/info → NULL.
+- Postman: 2 export requests in Admin → 2. Users, new folder Admin → 7. My profile (9 requests; the password "change" sets the same password,
+  so a run never changes the real admin password), Cleanup is now 8.
+  Whole collection on a scratch DB with demo data: **197 requests, 367
+  assertions, 0 failed**. Checked in the browser at 1440 and 390: role
+  pages, profile page, edit + save, my profile, password errors under the
+  fields, mentor's own profile.
+- Still not built from the Figma: payments, comments, Q&A,
+  registration/OTP, certificates, notifications/settings buttons.
 
 ### Client notes for the next session
 
@@ -524,7 +546,7 @@ Status: done / in progress / next / later
 7. [in progress] Student sees their courses and lessons, with progress (API done; client: courses, lessons list, mark done; lesson page and exams next)
 8. [later] Mentor side: assignments, exams, grading, results
 9. [later] Extras: dashboard stats, payments, comments, certificates,
-   Excel export (landing page done 2026-11-30)
+   Excel export (landing page done 2026-11-30; users Excel export done 2026-12-01)
 10. [later] Hardening: indexes (with EXPLAIN ANALYZE), tests, i18n, mobile
 
 Steps 1–7 are v1: a deployed project the user can show.
