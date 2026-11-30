@@ -841,6 +841,28 @@ PostgreSQL, связанные через `DATABASE_URL`. Бесплатный �
   3D не грузится и анимаций нет (`gsap.matchMedia`). Тёмная тема — класс
   `dark` на `<html>`, пока открыт лендинг; цвета — CSS-переменные
   `--l-*` в `landing.css`.
+- **Другие публичные страницы** (тот же `PublicLayout`: шапка, подвал,
+  тема): `/courses` — каталог, `/courses/:id` — страница курса, `/about` —
+  о платформе. Маршруты в `public-routes.ts`, каждая страница — свой
+  ленивый файл.
+  - **Каталог:** фильтры (категория, уровень, поиск) хранятся в адресе
+    (`?category=2&level=1&q=front`,
+    [`useSearchParams`](https://reactrouter.com/api/hooks/useSearchParams)),
+    поэтому ссылку с фильтром можно отправить. Поиск ждёт 300 мс после
+    последней буквы (debounce), чтобы не слать запрос на каждую. Кнопка
+    «Ko‘proq yuklash» — [`useInfiniteQuery`](https://tanstack.com/query/latest/docs/framework/react/guides/infinite-queries):
+    страницы по 9 курсов (`page`, `limit` на сервере, `LIMIT … OFFSET`).
+    В поиске `%` и `_` экранируются, иначе они работали бы как
+    подстановочные знаки [ILIKE](https://www.postgresql.org/docs/current/functions-matching.html#FUNCTIONS-LIKE).
+  - **Страница курса:** `GET /public/courses/:id` одним SQL-запросом
+    собирает менторов и разделы с названиями уроков (`json_agg`). Видео
+    уроков и материалы не отдаются — только тем, кто записан. Кнопка ведёт
+    на вход: регистрации и оплаты нет. Блоки программы раскрываются
+    анимацией `grid-template-rows: 0fr → 1fr`; закрытый блок `inert`, чтобы
+    Tab не попадал в спрятанные ссылки.
+  - **Biz haqimizda:** только правда — что умеет платформа, живые цифры из
+    `GET /public/stats` (считаются от 0 при прокрутке) и менторы. Галерею
+    фото и сертификаты из Figma не делали: это не наши данные.
 - **Карта мира** в синей полосе — точки на `<canvas>`, по ним бежит
   световая волна; цикл останавливается, когда полоса не видна
   ([IntersectionObserver](https://developer.mozilla.org/docs/Web/API/Intersection_Observer_API)).
