@@ -12,7 +12,30 @@ teach and grade, and students learn and track their progress.
 **Live demo:** https://it-live-lms-5csu.onrender.com (Render free plan:
 the first visit after a quiet spell takes about a minute to wake up).
 
-![Admin dashboard](docs/screenshots/admin-dashboard.png)
+![IT Live LMS: admin dashboard and student view](docs/showcase/cover-1600x1200.png)
+
+**Walkthrough (38 s):** [docs/showcase/walkthrough.mp4](docs/showcase/walkthrough.mp4) shows an
+admin signing in, searching and filtering users, opening the course form,
+then a student marking a lesson done while the progress bar updates.
+
+## Tech stack and engineering
+
+**TypeScript end to end**: one language for the API, the React app and the
+scripts. The API compiles with `strict` and `noUncheckedIndexedAccess`;
+the client build runs `tsc` before Vite, so a type error fails the build.
+
+| Area           | What is used and how                                                                                                                                                                                                  |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API            | Node.js 24, Express 5, layered as routes → controllers → zod schemas → services (SQL)                                                                                                                                 |
+| Database       | PostgreSQL 18, 19 tables, hand-written parameterized SQL with `pg` (no ORM), transactions, `updated_at` triggers, idempotent migrations, Asia/Tashkent time zone                                                      |
+| Auth and roles | Phone + password, bcrypt (cost 12), JWT in an httpOnly `SameSite=Lax` cookie, `requireRole` per panel, and course-level guards so a mentor only reaches their own courses and a student only enrolled, published ones |
+| Validation     | zod on every request body and query on the server, and matching zod schemas in the React forms; server field errors (400/409) show under the right input                                                              |
+| Files          | multer form-data uploads (banners, videos, materials, avatars) with extension and MIME checks, size limits, and clean-up of files from failed requests and deleted records                                            |
+| Exams          | scored on the server: students never receive the correct answers, so a score can't be faked from the browser                                                                                                          |
+| Frontend       | React 19, Vite 8, React Router, TanStack Query (cache, refetch after changes), react-hook-form, Tailwind CSS 4, shadcn/ui (Radix); every list has loading, empty and error states                                     |
+| Testing        | Postman collection with tests on every request: **166 requests, 306 assertions, 0 failed**, run with the Postman CLI against a throwaway database; the suite cleans up after itself                                   |
+| Delivery       | multi-stage Dockerfile (runs as a non-root user), a Render Blueprint (`render.yaml`) for the service and database, and a start script that creates the schema, the admin and the demo data on an empty database       |
+| Docs           | this README, `docs/how-it-works.md` (design decisions, in Russian), `PROGRESS.md` (roadmap and decision log), commit messages that say why                                                                            |
 
 ## Roles
 

@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-11-26
+Last updated: 2026-11-30
 
 ## Current step (2026-11-26): React client MVP, done
 
@@ -113,6 +113,20 @@ cookie. The user signed in on the live site and confirmed it works (2026-11-27).
 **Next:** Then add the demo logins
 (phones `+998000000201` mentor, `+998000000401` student) to the README if
 the user wants the demo password public.
+
+### Showcase (2026-11-30, asked through the parent session for the owner: "show what we built … like a professional developer")
+
+`docs/showcase/`: six 2880×1800 screenshots (login, dashboard, users,
+courses, mentor, student course), `cover-1600x1200.png` (name, value
+line, stack logos from simple-icons CC0, real screenshots),
+`walkthrough.mp4` (37.5 s, 1440×900, ~1 MB: a real CDP screencast of
+the production build with a drawn cursor, sped up 1.7x, plus an end card
+with the live and GitHub links) and `portfolio.md` (Upwork/Contra,
+Behance and hh.uz texts). All made from a scratch DB filled by
+`seed-demo`. README now opens with the cover and has a "Tech stack and
+engineering" section. Mentor and student views were already built
+(2026-11-26); no new app features in this step. Demo password is the
+owner's; not written anywhere.
 
 ### Client notes for the next session
 
