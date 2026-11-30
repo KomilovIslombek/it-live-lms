@@ -237,11 +237,13 @@ Vite, some Tailwind and shadcn. Docker: theory from videos only.
   `C:\Users\i7\AppData\Local\Programs\DockerDesktop`).
 - curl over plain http still sends the `Secure` login cookie to
   `localhost`, so production-mode checks with `-c`/`-b` work locally.
-- Render does NOT auto-deploy on push here (found 2026-11-30): the
-  Blueprint was created from the public repo URL, so Render has no GitHub
-  webhook; pushes after 2026-11-27 never deployed. After each push, run
-  the Render MCP `trigger_deploy` on `srv-dc4nd6ajnfac73eoqgug`, then
-  check the bundle and the DB. The permanent fix is the owner's: connect
-  GitHub in Render (service → Settings → Build & Deploy → Repository).
+- Render does NOT auto-deploy on push here (found 2026-11-30, checked
+  again after pushing `6df325c`: no deploy after 60+ s). Settings → Build
+  shows "Source: KomilovIslombek/it-live-lms" and Auto-Deploy "On Commit",
+  but that only means Render knows the public repo URL; without the Render
+  GitHub App on the repo, GitHub never tells Render about new commits. Fix
+  (owner): https://github.com/apps/render/installations/new → only
+  `it-live-lms` → Install. Until then, after each push run the Render MCP
+  `trigger_deploy` on `srv-dc4nd6ajnfac73eoqgug` and check the deploy.
   `401` on `/api/v1/student/...` proves nothing: `requireAuth` answers
   401 even for routes that don't exist.

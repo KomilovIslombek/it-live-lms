@@ -177,7 +177,9 @@ its own session (card "Animated landing page for IT Live LMS").
 of the new screens (Uzbek UI), the cover with 181 tests / 21 tables, and a
 39 s walkthrough of the course builder, homework and exam; the old
 `docs/screenshots/` folder was removed. Pushed 2026-11-30 (`b502f2f..cf0db5a`). Render had not auto-deployed since
-2026-11-27 (no GitHub webhook, see CLAUDE.md); deployed by hand with
+2026-11-27 (the repo shows in Settings, but the Render GitHub App is not
+installed, so no webhook; re-checked after pushing `6df325c`; see
+CLAUDE.md); deployed by hand with
 `trigger_deploy` (`dep-dc6isl8u01pc73chrvqg`): live bundle has the new
 screens, "Migrations checked: 2" in the log, Render DB 21 tables / 19
 triggers with the data kept (6 courses, 10 users).
