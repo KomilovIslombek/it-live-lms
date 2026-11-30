@@ -13,13 +13,14 @@ interface UserWithPassword {
   full_name: string;
   status: boolean;
   role: string;
+  profile_img: string | null;
   password_hash: string;
 }
 
 export async function findUserByPhone(phone: string) {
   const { rows } = await pool.query<UserWithPassword>(
     `SELECT u.id, u.phone, u.full_name, u.status, 
-        r.title AS role, u.password_hash 
+        r.title AS role, u.profile_img, u.password_hash 
         FROM users u 
         JOIN roles r on r.id = u.role_id WHERE u.phone = $1`,
     [phone],
@@ -33,12 +34,13 @@ interface UserWithoutPassword {
   full_name: string;
   status: boolean;
   role: string;
+  profile_img: string | null;
 }
 
 export async function findUserById(id: number) {
   const { rows } = await pool.query<UserWithoutPassword>(
     `SELECT u.id, u.phone, u.full_name, u.status, 
-        r.title AS role 
+        r.title AS role, u.profile_img 
         FROM users u 
         JOIN roles r on r.id = u.role_id WHERE u.id = $1`,
     [id],
@@ -53,52 +55,65 @@ interface UserListItem {
   email: string | null;
   status: boolean;
   role: string;
+  profile_img: string | null;
+  job: string | null;
+  courses_count: number;
   created_at: Date;
 }
 
-export async function listUsers({
-  role,
-  search,
-  status,
-  page,
-  limit,
-}: ListUsersQuery) {
-  const offset = (page - 1) * limit;
-  const queryParams: (string | number | boolean)[] = [];
+export type UserFilter = Pick<ListUsersQuery, "role" | "search" | "status">;
+
+const coursesCount = `CASE WHEN r.title = 'mentor'
+    THEN (SELECT COUNT(*)::int FROM course_mentors cm WHERE cm.user_id = u.id)
+    ELSE (SELECT COUNT(*)::int FROM user_courses uc WHERE uc.user_id = u.id)
+  END`;
+
+function filterUsers({ role, search, status }: UserFilter) {
+  const params: (string | number | boolean)[] = [];
   const conditions: string[] = [];
 
   if (role) {
-    queryParams.push(role);
-    conditions.push(`r.title = $${queryParams.length}`);
+    params.push(role);
+    conditions.push(`r.title = $${params.length}`);
   }
 
   if (search) {
-    queryParams.push(`%${search}%`);
+    params.push(`%${search}%`);
+    const n = params.length;
     conditions.push(
-      `(u.full_name ILIKE $${queryParams.length} OR u.phone ILIKE $${queryParams.length})`,
+      `(u.full_name ILIKE $${n} OR u.phone ILIKE $${n} OR u.email ILIKE $${n})`,
     );
   }
 
   if (status !== undefined) {
-    queryParams.push(status);
-    conditions.push(`u.status = $${queryParams.length}`);
+    params.push(status);
+    conditions.push(`u.status = $${params.length}`);
   }
 
   const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
-  const from = `FROM users u JOIN roles r ON r.id = u.role_id ${where}`;
+  return {
+    from: `FROM users u JOIN roles r ON r.id = u.role_id ${where}`,
+    params,
+  };
+}
+
+export async function listUsers({ page, limit, ...filter }: ListUsersQuery) {
+  const offset = (page - 1) * limit;
+  const { from, params } = filterUsers(filter);
 
   const [pageResult, countResult] = await Promise.all([
     pool.query<UserListItem>(
       `SELECT u.id, u.full_name, u.phone, u.email, u.status,
-          r.title AS role, u.created_at
+          r.title AS role, u.profile_img, u.job,
+          ${coursesCount} AS courses_count, u.created_at
         ${from}
         ORDER BY u.id DESC
-        LIMIT $${queryParams.length + 1} OFFSET $${queryParams.length + 2}`,
-      [...queryParams, limit, offset],
+        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, limit, offset],
     ),
     pool.query<{ total: number }>(
       `SELECT COUNT(*)::int AS total ${from}`,
-      queryParams,
+      params,
     ),
   ]);
 
@@ -106,6 +121,35 @@ export async function listUsers({
     users: pageResult.rows,
     total: countResult.rows[0]?.total ?? 0,
   };
+}
+
+export interface ExportedUser {
+  id: number;
+  full_name: string;
+  phone: string | null;
+  email: string | null;
+  role: string;
+  status: boolean;
+  job: string | null;
+  experience: number | null;
+  courses_count: number;
+  created_at: string;
+}
+
+export const EXPORT_LIMIT = 10000;
+
+export async function listUsersForExport(filter: UserFilter) {
+  const { from, params } = filterUsers(filter);
+  const { rows } = await pool.query<ExportedUser>(
+    `SELECT u.id, u.full_name, u.phone, u.email, r.title AS role, u.status,
+        u.job, u.experience, ${coursesCount} AS courses_count,
+        to_char(u.created_at, 'YYYY-MM-DD HH24:MI') AS created_at
+      ${from}
+      ORDER BY u.id
+      LIMIT ${EXPORT_LIMIT}`,
+    params,
+  );
+  return rows;
 }
 
 export interface UserDetails {
@@ -135,7 +179,7 @@ export async function findUserDetailsById(id: number) {
     `SELECT u.id, u.full_name, u.phone, u.email, u.status, r.title AS role,
         u.profile_img, u.job, u.experience, u.website, u.info,
         u.facebook, u.telegram, u.linkedin, u.instagram, u.github,
-        (SELECT COUNT(*)::int FROM user_courses uc WHERE uc.user_id = u.id) AS courses_count,
+        ${coursesCount} AS courses_count,
         u.created_at, u.updated_at
       FROM users u
       JOIN roles r ON r.id = u.role_id
@@ -211,4 +255,16 @@ export async function deleteUser(id: number) {
     id,
   ]);
   return rowCount === 1;
+}
+
+export async function findPasswordHash(id: number) {
+  const { rows } = await pool.query<{ password_hash: string }>(
+    "SELECT password_hash FROM users WHERE id = $1",
+    [id],
+  );
+  return rows[0]?.password_hash ?? null;
+}
+
+export function passwordMatches(password: string, hash: string) {
+  return bcrypt.compare(password, hash);
 }

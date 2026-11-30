@@ -3,6 +3,7 @@ import { uploadProfileImage } from "../utils/upload.js";
 import {
   createUser,
   deleteUser,
+  exportUsers,
   getUser,
   listUsers,
   updateUser,
@@ -11,6 +12,7 @@ import {
 const router = Router();
 
 router.get("/", listUsers);
+router.get("/export", exportUsers);
 router.get("/:id", getUser);
 router.post("/", uploadProfileImage, createUser);
 router.patch("/:id", uploadProfileImage, updateUser);

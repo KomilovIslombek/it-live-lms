@@ -7,6 +7,7 @@ import adminRoutes from "./routes/admin.routes.js";
 import mentorRoutes from "./routes/mentor.routes.js";
 import studentRoutes from "./routes/student.routes.js";
 import publicRoutes from "./routes/public.routes.js";
+import profileRoutes from "./routes/profile.routes.js";
 import cookieParser from "cookie-parser";
 import { errorHandler, notFound } from "./middleware/error.middleware.js";
 import { UPLOAD_DIR } from "./utils/upload.js";
@@ -35,6 +36,7 @@ app.use(
 );
 
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/profile", profileRoutes);
 app.use("/api/v1/admin", adminRoutes);
 app.use("/api/v1/mentor", mentorRoutes);
 app.use("/api/v1/student", studentRoutes);

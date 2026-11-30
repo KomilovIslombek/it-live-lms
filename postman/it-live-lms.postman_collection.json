@@ -618,7 +618,12 @@
                       "  pm.expect(body.limit).to.eql(10);",
                       "  pm.expect(body.total).to.be.at.least(1);",
                       "});",
-                      "pm.test(\"No password hashes\", () => body.users.forEach((u) => pm.expect(u).to.not.have.property(\"password_hash\")));"
+                      "pm.test(\"No password hashes\", () => body.users.forEach((u) => pm.expect(u).to.not.have.property(\"password_hash\")));",
+                      "pm.test(\"Rows carry photo, job and course count\", () => body.users.forEach((u) => {",
+                      "  pm.expect(u).to.have.property(\"profile_img\");",
+                      "  pm.expect(u).to.have.property(\"job\");",
+                      "  pm.expect(u.courses_count).to.be.a(\"number\");",
+                      "}));"
                     ]
                   }
                 }
@@ -670,6 +675,49 @@
                       "  const phones = pm.response.json().users.map((u) => u.phone);",
                       "  pm.expect(phones).to.include(pm.environment.get(\"adminPhone\"));",
                       "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Export users to Excel",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/admin/users/export?role=admin&lang=uz",
+                "description": "Same filters as the list (role, search, status), no paging. Returns an .xlsx file; lang picks the header language (uz or en)."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"It is an Excel file\", () => {",
+                      "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"spreadsheetml.sheet\");",
+                      "  pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.match(/attachment; filename=\"users-admin-\\d{4}-\\d{2}-\\d{2}\\.xlsx\"/);",
+                      "});",
+                      "pm.test(\"Starts like a zip (xlsx is a zip)\", () => pm.expect(pm.response.stream.slice(0, 2).toString()).to.eql(\"PK\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Export users, bad role → 400",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/admin/users/export?role=boss"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Names the role field\", () => pm.expect(pm.response.json().details).to.have.property(\"role\"));"
                     ]
                   }
                 }
@@ -2665,7 +2713,318 @@
           ]
         },
         {
-          "name": "7. Cleanup",
+          "name": "7. My profile",
+          "description": "/api/v1/profile works for every role: the signed-in user reads and edits their own profile and changes their password. Phone, role and status stay admin-only.",
+          "item": [
+            {
+              "name": "Get my profile",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/profile"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "const user = pm.response.json().user;",
+                      "pm.test(\"It is me, without the password hash\", () => {",
+                      "  pm.expect(user.phone).to.eql(pm.environment.get(\"adminPhone\"));",
+                      "  pm.expect(user.role).to.eql(\"admin\");",
+                      "  pm.expect(user).to.not.have.property(\"password_hash\");",
+                      "  pm.expect(user.courses_count).to.be.a(\"number\");",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Update my profile",
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/api/v1/profile",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "job",
+                      "value": "Postman test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "info",
+                      "value": "Set by the Postman run",
+                      "type": "text"
+                    },
+                    {
+                      "key": "telegram",
+                      "value": "@itlive",
+                      "type": "text"
+                    },
+                    {
+                      "key": "role",
+                      "value": "student",
+                      "type": "text",
+                      "description": "Ignored: the profile can't change the role"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "const user = pm.response.json().user;",
+                      "pm.test(\"Saved the fields\", () => {",
+                      "  pm.expect(user.job).to.eql(\"Postman test\");",
+                      "  pm.expect(user.telegram).to.eql(\"@itlive\");",
+                      "});",
+                      "pm.test(\"Role did not change\", () => pm.expect(user.role).to.eql(\"admin\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Update my profile with nothing → 400",
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/api/v1/profile",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phone\": \"+998901112233\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Nothing to update\", () => pm.expect(pm.response.json().error).to.eql(\"Nothing to update\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Change password, wrong current → 400",
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/api/v1/profile/password",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"current_password\": \"definitely-wrong\",\n  \"new_password\": \"Something-2026\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Points at current_password\", () => pm.expect(pm.response.json().details.current_password).to.eql([\"Wrong password\"]));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Change password, too short → 400",
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/api/v1/profile/password",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"current_password\": \"{{adminPassword}}\",\n  \"new_password\": \"short\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Points at new_password\", () => pm.expect(pm.response.json().details).to.have.property(\"new_password\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Change password",
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/api/v1/profile/password",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"current_password\": \"{{adminPassword}}\",\n  \"new_password\": \"{{adminPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Sets the same password again, so the run never changes the admin's real password."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Login still works after the change",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/api/v1/auth/login",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phone\": \"{{adminPhone}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Reset my profile",
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/api/v1/profile",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"job\": \"\",\n  \"info\": \"\",\n  \"telegram\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "const user = pm.response.json().user;",
+                      "pm.test(\"Empty text is stored as null\", () => {",
+                      "  pm.expect(user.job).to.eql(null);",
+                      "  pm.expect(user.info).to.eql(null);",
+                      "  pm.expect(user.telegram).to.eql(null);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "My profile without a cookie → 401",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/profile"
+              },
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "8. Cleanup",
           "item": [
             {
               "name": "Delete the test student",
