@@ -12,7 +12,7 @@ teach and grade, and students learn and track their progress.
 **Live demo:** https://it-live-lms-5csu.onrender.com (Render free plan:
 the first visit after a quiet spell takes about a minute to wake up).
 
-![IT Live LMS: admin dashboard and student view](docs/showcase/cover-1600x1200.png)
+![IT Live LMS: landing page and admin dashboard](docs/showcase/cover-1600x1200.png)
 
 **Walkthrough (39 s):** [docs/showcase/walkthrough.mp4](docs/showcase/walkthrough.mp4) shows an
 admin opening a course, its sections, a lesson with its tasks and the exam
@@ -34,7 +34,7 @@ the client build runs `tsc` before Vite, so a type error fails the build.
 | Files          | multer form-data uploads (banners, videos, materials, avatars) with extension and MIME checks, size limits, and clean-up of files from failed requests and deleted records                                            |
 | Exams          | scored on the server: students never receive the correct answers, so a score can't be faked from the browser                                                                                                          |
 | Frontend       | React 19, Vite 8, React Router, TanStack Query (cache, refetch after changes), react-hook-form, Tailwind CSS 4, shadcn/ui (Radix); every list has loading, empty and error states                                     |
-| Testing        | Postman collection with tests on every request: **181 requests, 333 assertions, 0 failed**, run with the Postman CLI against a throwaway database; the suite cleans up after itself                                   |
+| Testing        | Postman collection with tests on every request: **186 requests, 345 assertions, 0 failed**, run with the Postman CLI against a throwaway database; the suite cleans up after itself                                   |
 | Delivery       | multi-stage Dockerfile (runs as a non-root user), a Render Blueprint (`render.yaml`) for the service and database, and a start script that creates the schema, the admin and the demo data on an empty database       |
 | Docs           | this README, `docs/how-it-works.md` (design decisions, in Russian), `PROGRESS.md` (roadmap and decision log), commit messages that say why                                                                            |
 
@@ -182,13 +182,15 @@ removes all three.
 
 ## Screenshots
 
-| Admin: dashboard                                       | Admin: course sections                                   |
-| ------------------------------------------------------ | -------------------------------------------------------- |
-| ![Dashboard](docs/showcase/02-admin-dashboard.png)     | ![Course sections](docs/showcase/05-course-sections.png) |
-| **Admin: lesson materials, tasks, exams**              | **Admin: users**                                         |
-| ![Lesson editor](docs/showcase/06-lesson-editor.png)   | ![Users](docs/showcase/03-admin-users.png)               |
-| **Student: lesson with homework**                      | **Mentor: homework review**                              |
-| ![Student lesson](docs/showcase/07-student-lesson.png) | ![Mentor homework](docs/showcase/08-mentor-homework.png) |
+| Landing page (desktop)                                 | Landing page (mobile)                                      |
+| ------------------------------------------------------ | ---------------------------------------------------------- |
+| ![Landing](docs/showcase/00-landing.png)               | ![Landing on a phone](docs/showcase/00-landing-mobile.png) |
+| **Admin: dashboard**                                   | **Admin: course sections**                                 |
+| ![Dashboard](docs/showcase/02-admin-dashboard.png)     | ![Course sections](docs/showcase/05-course-sections.png)   |
+| **Admin: lesson materials, tasks, exams**              | **Admin: users**                                           |
+| ![Lesson editor](docs/showcase/06-lesson-editor.png)   | ![Users](docs/showcase/03-admin-users.png)                 |
+| **Student: lesson with homework**                      | **Mentor: homework review**                                |
+| ![Student lesson](docs/showcase/07-student-lesson.png) | ![Mentor homework](docs/showcase/08-mentor-homework.png)   |
 
 The data in the screenshots was created through the app's own API on a
 local test database.

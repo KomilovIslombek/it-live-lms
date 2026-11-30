@@ -220,6 +220,18 @@ registration/OTP and certificates stay out until they have a backend.
 - Checked with headless Edge at 1440 and 390, dark theme, reduced motion,
   English, category filter. Cloud Postman copy not synced (re-import).
 
+### Landing page live (2026-11-30)
+
+The owner merged PR #1 (landing, `14f7f82`) on GitHub; pulled `ab48c4c`
+here. Checked: client lint and build clean (three.js hero is its own lazy
+chunk, 925 KB; landing chunk 148 KB), server `tsc` clean, whole Postman
+collection on a scratch DB **186 requests, 345 assertions, 0 failed**.
+Deployed by hand (`dep-dc6jc4e1egvs73fatme0`, Render still has no GitHub
+webhook); the live site serves it, `/api/v1/public/courses` answers, and
+the landing renders at 1440 and 390 px (3D hero, real courses and
+mentors). Showcase: `docs/showcase/00-landing*.{png,jpg}`, the cover now
+leads with the landing, README shows it first.
+
 ### Client notes for the next session
 
 - `client/src/components/ui/` is shadcn-generated: ESLint ignores it,
