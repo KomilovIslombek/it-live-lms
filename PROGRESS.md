@@ -152,7 +152,7 @@ upgrades the Figma plan.
 | Admin: Results (1)                                                                                                                                                                    | API done (`/courses/:id/results`), no screen                                                                                                        |
 | Mentor: Courses (10), Sections (2), "add in tabs" sections/lessons/materials/exams (8), Students (5), Assistants (5), Results (2), Questions/Q&A (2), Profile (3), Comments, Payments | My courses only; content API done; Q&A has no table                                                                                                 |
 | Student: Main (1), Video view (6 + sidebar), Mobile (10: Q&A, materials, task, result, quiz)                                                                                          | My courses + course page + mark done; **no lesson/video page, exams, homework**                                                                     |
-| Landing: Landing, Courses, Course single page (12), About us, Auth (7), Tablet (5), Mobile (6)                                                                                        | Landing built 2026-11-30 (own branch); course page, about-us, auth pages not built                                                                  |
+| Landing: Landing, Courses, Course single page (12), About us, Auth (7), Tablet (5), Mobile (6)                                                                                        | Landing built and live 2026-11-30; course page, about-us, auth pages not built                                                                      |
 | Certificate                                                                                                                                                                           | Not built                                                                                                                                           |
 
 **Done 2026-11-30 (steps 1-5 below):** homework backend (`3d80dad`);
@@ -193,7 +193,7 @@ sidebar, top bar, Uzbek with a language switch); (6) landing page with
 motion; (7) docs and showcase refresh. Payments, comments, Q&A,
 registration/OTP and certificates stay out until they have a backend.
 
-### Landing page (2026-11-30, side session, branch `claude/exciting-panini-5baa06`, pushed, PR #1 open, not merged)
+### Landing page (2026-11-30, side session, PR #1, merged as `ab48c4c`)
 
 - `client/src/features/landing/`: header (logo, nav, Kurslar dropdown of
   real categories, O‘z/En, light/dark), hero with a lazy react-three-fiber
