@@ -127,6 +127,11 @@ export const uploadAttachments = makeUpload(
   50,
 );
 
+export const uploadSubmissionFiles = makeUpload(
+  [{ name: "files", kind: "document", folder: "submissions", maxCount: 10 }],
+  50,
+);
+
 export const uploadProfileImage = makeUpload(
   [{ name: "profile_img", kind: "image", folder: "avatars" }],
   5,

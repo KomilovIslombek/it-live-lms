@@ -1,5 +1,5 @@
 -- IT Live LMS: database diagram, part 2 of 2 (course content and learning)
--- 10 tables + 2 reference copies (users, courses) = 12. Import into drawsql.app as PostgreSQL.
+-- 12 tables + 2 reference copies (users, courses) = 14. Import into drawsql.app as PostgreSQL.
 -- "users" and "courses" here are short copies so the arrows have something
 -- to point to. Their full definitions live in drawsql-1-users-courses-payments.sql:
 -- edit them there, not here.
@@ -156,6 +156,41 @@ COMMENT
 ON COLUMN
     "lesson_progress"."completed_at" IS 'A row means the student finished the lesson. Progress % = finished lessons / all lessons';
 
+CREATE TABLE "exercise_submissions"(
+    "id" SERIAL PRIMARY KEY,
+    "exercise_id" INTEGER NOT NULL,
+    "user_id" INTEGER NOT NULL,
+    "answer" TEXT NULL,
+    "status" VARCHAR(20) NOT NULL DEFAULT 'pending',
+    "score" INTEGER NULL,
+    "feedback" TEXT NULL,
+    "graded_by" INTEGER NULL,
+    "graded_at" TIMESTAMPTZ NULL,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+ALTER TABLE
+    "exercise_submissions" ADD CONSTRAINT "exercise_submissions_status_check" CHECK("status" IN ('pending', 'accepted', 'rejected'));
+ALTER TABLE
+    "exercise_submissions" ADD CONSTRAINT "exercise_submissions_score_check" CHECK("score" BETWEEN 0 AND 100);
+COMMENT
+ON TABLE
+    "exercise_submissions" IS 'Homework a student sends for an exercise. Each send is a new row, so the history stays';
+COMMENT
+ON COLUMN
+    "exercise_submissions"."status" IS 'pending = waiting for the mentor; accepted / rejected after review';
+
+CREATE TABLE "submission_files"(
+    "id" SERIAL PRIMARY KEY,
+    "submission_id" INTEGER NOT NULL,
+    "file_name" TEXT NOT NULL,
+    "file_path" TEXT NOT NULL,
+    "mime_type" VARCHAR(255) NULL,
+    "file_size" INTEGER NULL,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Content belongs to its parent: deleting a course deletes its sections,
 -- their lessons, and everything inside them (CASCADE).
 ALTER TABLE
@@ -182,3 +217,11 @@ ALTER TABLE
     "lesson_progress" ADD CONSTRAINT "lesson_progress_user_id_foreign" FOREIGN KEY("user_id") REFERENCES "users"("id") ON DELETE CASCADE;
 ALTER TABLE
     "lesson_progress" ADD CONSTRAINT "lesson_progress_lesson_id_foreign" FOREIGN KEY("lesson_id") REFERENCES "lessons"("id") ON DELETE CASCADE;
+ALTER TABLE
+    "exercise_submissions" ADD CONSTRAINT "exercise_submissions_exercise_id_foreign" FOREIGN KEY("exercise_id") REFERENCES "exercises"("id") ON DELETE CASCADE;
+ALTER TABLE
+    "exercise_submissions" ADD CONSTRAINT "exercise_submissions_user_id_foreign" FOREIGN KEY("user_id") REFERENCES "users"("id") ON DELETE CASCADE;
+ALTER TABLE
+    "exercise_submissions" ADD CONSTRAINT "exercise_submissions_graded_by_foreign" FOREIGN KEY("graded_by") REFERENCES "users"("id") ON DELETE SET NULL;
+ALTER TABLE
+    "submission_files" ADD CONSTRAINT "submission_files_submission_id_foreign" FOREIGN KEY("submission_id") REFERENCES "exercise_submissions"("id") ON DELETE CASCADE;

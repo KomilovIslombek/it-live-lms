@@ -87,3 +87,26 @@ export type UpdateExamInput = z.infer<typeof updateExamSchema>;
 export type CreateQuestionInput = z.infer<typeof createQuestionSchema>;
 export type UpdateQuestionInput = z.infer<typeof updateQuestionSchema>;
 export type SubmitAttemptInput = z.infer<typeof submitAttemptSchema>;
+
+export const submitHomeworkSchema = z.object({
+  answer: z
+    .string()
+    .trim()
+    .max(10000)
+    .optional()
+    .transform((value) => (value === "" ? undefined : value)),
+});
+
+export const gradeSubmissionSchema = z.object({
+  status: z.enum(["accepted", "rejected"]),
+  score: z.number().int().min(0).max(100).nullable().optional(),
+  feedback: z.string().trim().max(5000).nullable().optional(),
+});
+
+export const listSubmissionsQuerySchema = z.object({
+  status: z.enum(["pending", "accepted", "rejected"]).optional(),
+});
+
+export type SubmitHomeworkInput = z.infer<typeof submitHomeworkSchema> &
+  WithFiles;
+export type GradeSubmissionInput = z.infer<typeof gradeSubmissionSchema>;

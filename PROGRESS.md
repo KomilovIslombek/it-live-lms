@@ -128,6 +128,42 @@ engineering" section. Mentor and student views were already built
 (2026-11-26); no new app features in this step. Demo password is the
 owner's; not written anywhere.
 
+### Figma vs built (audit 2026-11-30, asked through the parent session: "identical to Figma, don't miss anything", plus an animated landing)
+
+Figma file `F8MPgJDOxGP5LCN6KI9Kw7` (ids in CLAUDE.md). Frame lists came
+from `get_metadata` (saved to disk, parsed by name). **The Figma MCP hit
+the Starter-plan call limit after 9 calls**, so only 5 frames were seen
+as images (`docs/figma/`: admin dashboard, courses, lesson content
+tabs, login, the whole landing page). The rest is known by frame name
+only. To match the other screens pixel by pixel, the owner exports the
+frames as PNG (Figma → select frames → Export) into `docs/figma/`, or
+upgrades the Figma plan.
+
+| Figma page / section (frames)                                                                                                                                                         | Built?                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth: Login, Registration (2), OTP (2), Reset password                                                                                                                                | Login only. Registration/OTP/reset need an SMS provider: not built                                                                                  |
+| 404                                                                                                                                                                                   | Built (own style)                                                                                                                                   |
+| Admin: Dashboard (2)                                                                                                                                                                  | Built; Figma shows 5 count cards (admins, mentors, assistants, students, courses), top bar with notifications, settings, language selector, profile |
+| Admin: Users → Mentors (7), Administrators (4), Assistants (5), Students (5)                                                                                                          | One combined users table; Figma has a page per role with create/edit/profile frames                                                                 |
+| Admin: Courses (11), Course categories (5)                                                                                                                                            | Courses cards + create/edit; categories & levels page                                                                                               |
+| Admin: Sections (4), Lessons (4), Lesson materials/tasks/exams (12)                                                                                                                   | **API done, no screens**                                                                                                                            |
+| Admin: Profile (3)                                                                                                                                                                    | Not built                                                                                                                                           |
+| Admin: Payments (3), Comments (1)                                                                                                                                                     | Not built (no payments; no comments table)                                                                                                          |
+| Admin: Results (1)                                                                                                                                                                    | API done (`/courses/:id/results`), no screen                                                                                                        |
+| Mentor: Courses (10), Sections (2), "add in tabs" sections/lessons/materials/exams (8), Students (5), Assistants (5), Results (2), Questions/Q&A (2), Profile (3), Comments, Payments | My courses only; content API done; Q&A has no table                                                                                                 |
+| Student: Main (1), Video view (6 + sidebar), Mobile (10: Q&A, materials, task, result, quiz)                                                                                          | My courses + course page + mark done; **no lesson/video page, exams, homework**                                                                     |
+| Landing: Landing, Courses, Course single page (12), About us, Auth (7), Tablet (5), Mobile (6)                                                                                        | Not built                                                                                                                                           |
+| Certificate                                                                                                                                                                           | Not built                                                                                                                                           |
+
+**Order agreed with the request:** (1) homework submissions + grading
+(new table, migration 002, API, Postman); (2) admin/mentor content editor
+(sections → lessons → materials / tasks / exams + questions, video);
+(3) student lesson page (video, materials, tasks with submission, exams);
+(4) mentor review and grading; (5) app shell in the Figma style (dark
+sidebar, top bar, Uzbek with a language switch); (6) landing page with
+motion; (7) docs and showcase refresh. Payments, comments, Q&A,
+registration/OTP and certificates stay out until they have a backend.
+
 ### Client notes for the next session
 
 - `client/src/components/ui/` is shadcn-generated: ESLint ignores it,

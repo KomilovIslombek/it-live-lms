@@ -27,13 +27,13 @@ the client build runs `tsc` before Vite, so a type error fails the build.
 | Area           | What is used and how                                                                                                                                                                                                  |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | API            | Node.js 24, Express 5, layered as routes → controllers → zod schemas → services (SQL)                                                                                                                                 |
-| Database       | PostgreSQL 18, 19 tables, hand-written parameterized SQL with `pg` (no ORM), transactions, `updated_at` triggers, idempotent migrations, Asia/Tashkent time zone                                                      |
+| Database       | PostgreSQL 18, 21 tables, hand-written parameterized SQL with `pg` (no ORM), transactions, `updated_at` triggers, idempotent migrations, Asia/Tashkent time zone                                                      |
 | Auth and roles | Phone + password, bcrypt (cost 12), JWT in an httpOnly `SameSite=Lax` cookie, `requireRole` per panel, and course-level guards so a mentor only reaches their own courses and a student only enrolled, published ones |
 | Validation     | zod on every request body and query on the server, and matching zod schemas in the React forms; server field errors (400/409) show under the right input                                                              |
 | Files          | multer form-data uploads (banners, videos, materials, avatars) with extension and MIME checks, size limits, and clean-up of files from failed requests and deleted records                                            |
 | Exams          | scored on the server: students never receive the correct answers, so a score can't be faked from the browser                                                                                                          |
 | Frontend       | React 19, Vite 8, React Router, TanStack Query (cache, refetch after changes), react-hook-form, Tailwind CSS 4, shadcn/ui (Radix); every list has loading, empty and error states                                     |
-| Testing        | Postman collection with tests on every request: **166 requests, 306 assertions, 0 failed**, run with the Postman CLI against a throwaway database; the suite cleans up after itself                                   |
+| Testing        | Postman collection with tests on every request: **181 requests, 333 assertions, 0 failed**, run with the Postman CLI against a throwaway database; the suite cleans up after itself                                   |
 | Delivery       | multi-stage Dockerfile (runs as a non-root user), a Render Blueprint (`render.yaml`) for the service and database, and a start script that creates the schema, the admin and the demo data on an empty database       |
 | Docs           | this README, `docs/how-it-works.md` (design decisions, in Russian), `PROGRESS.md` (roadmap and decision log), commit messages that say why                                                                            |
 
@@ -258,22 +258,24 @@ routes: `GET /<name>`, `GET /<name>/:id`, `POST /<name>`,
 **Course content** (course → sections → lessons → materials, exercises, exams → questions). List and
 create go under the parent, everything else uses the item's own id:
 
-| Method             | Path                           | Description                                                          |
-| ------------------ | ------------------------------ | -------------------------------------------------------------------- |
-| GET, POST          | `/courses/:courseId/sections`  | Sections of a course, ordered by `position`; 404 if no course        |
-| GET, PATCH, DELETE | `/sections/:id`                | One section (GET includes its lessons)                               |
-| GET, POST          | `/sections/:sectionId/lessons` | Lessons of a section: `title`, `description`, file `video`           |
-| GET, PATCH, DELETE | `/lessons/:id`                 | One lesson (GET includes its materials and their files)              |
-| GET, POST          | `/lessons/:lessonId/materials` | Materials of a lesson: `description`, files under `files` (up to 20) |
-| GET, PATCH, DELETE | `/materials/:id`               | One material; new `files` in a PATCH replace the old ones            |
-| GET, POST          | `/lessons/:lessonId/exercises` | Homework tasks of a lesson: `title`, files under `files`             |
-| GET, PATCH, DELETE | `/exercises/:id`               | One exercise                                                         |
-| GET, POST          | `/lessons/:lessonId/exams`     | Exams of a lesson (`title`, `pass_percent`, default 60)              |
-| GET, PATCH, DELETE | `/exams/:id`                   | One exam (GET includes its questions with the correct answers)       |
-| GET, POST          | `/exams/:examId/questions`     | Questions: `question`, `answer_a`…`answer_d`, `correct_answer` a–d   |
-| GET, PATCH, DELETE | `/questions/:id`               | One question                                                         |
-| GET                | `/courses/:courseId/students`  | Enrolled students with their progress (lessons done / all lessons)   |
-| GET                | `/courses/:courseId/results`   | Every exam attempt in the course, newest first                       |
+| Method             | Path                             | Description                                                                               |
+| ------------------ | -------------------------------- | ----------------------------------------------------------------------------------------- |
+| GET, POST          | `/courses/:courseId/sections`    | Sections of a course, ordered by `position`; 404 if no course                             |
+| GET, PATCH, DELETE | `/sections/:id`                  | One section (GET includes its lessons)                                                    |
+| GET, POST          | `/sections/:sectionId/lessons`   | Lessons of a section: `title`, `description`, file `video`                                |
+| GET, PATCH, DELETE | `/lessons/:id`                   | One lesson (GET includes its materials and their files)                                   |
+| GET, POST          | `/lessons/:lessonId/materials`   | Materials of a lesson: `description`, files under `files` (up to 20)                      |
+| GET, PATCH, DELETE | `/materials/:id`                 | One material; new `files` in a PATCH replace the old ones                                 |
+| GET, POST          | `/lessons/:lessonId/exercises`   | Homework tasks of a lesson: `title`, files under `files`                                  |
+| GET, PATCH, DELETE | `/exercises/:id`                 | One exercise                                                                              |
+| GET, POST          | `/lessons/:lessonId/exams`       | Exams of a lesson (`title`, `pass_percent`, default 60)                                   |
+| GET, PATCH, DELETE | `/exams/:id`                     | One exam (GET includes its questions with the correct answers)                            |
+| GET, POST          | `/exams/:examId/questions`       | Questions: `question`, `answer_a`…`answer_d`, `correct_answer` a–d                        |
+| GET, PATCH, DELETE | `/questions/:id`                 | One question                                                                              |
+| GET                | `/courses/:courseId/students`    | Enrolled students with their progress (lessons done / all lessons)                        |
+| GET                | `/courses/:courseId/results`     | Every exam attempt in the course, newest first                                            |
+| GET                | `/courses/:courseId/submissions` | Homework sent in the course, pending first; `?status=pending                              | accepted | rejected` |
+| GET, PATCH         | `/submissions/:id`               | One homework; PATCH grades it: `{ "status": "accepted", "score": 90, "feedback": "..." }` |
 
 A material and its files are saved in one transaction (all or nothing).
 Deleting a course, section or lesson deletes everything inside it.
@@ -321,15 +323,17 @@ Mentors can't create courses, change users or enroll students.
 **Student side** `/api/v1/student` (role `student`). Only enrolled courses
 that are switched on; anything else answers 403.
 
-| Method       | Path                    | Description                                                                                             |
-| ------------ | ----------------------- | ------------------------------------------------------------------------------------------------------- |
-| GET          | `/courses`              | My courses with `lessons_done`, `lessons_total` and `progress_percent`                                  |
-| GET          | `/courses/:id`          | Sections and lessons, each lesson with `completed`                                                      |
-| GET          | `/lessons/:id`          | Video, materials, exercises, exams (no answers) and `completed`                                         |
-| POST, DELETE | `/lessons/:id/complete` | Mark a lesson as done / not done (marking twice is fine)                                                |
-| GET          | `/exams/:id`            | The questions without the correct answers                                                               |
-| POST         | `/exams/:id/attempts`   | `{ "answers": [{ "question_id": 5, "answer": "b" }] }`: the server counts the score; unanswered = wrong |
-| GET          | `/results`              | All my exam attempts                                                                                    |
+| Method       | Path                         | Description                                                                                                   |
+| ------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| GET          | `/courses`                   | My courses with `lessons_done`, `lessons_total` and `progress_percent`                                        |
+| GET          | `/courses/:id`               | Sections and lessons, each lesson with `completed`                                                            |
+| GET          | `/lessons/:id`               | Video, materials, exercises, exams (no answers) and `completed`                                               |
+| POST, DELETE | `/lessons/:id/complete`      | Mark a lesson as done / not done (marking twice is fine)                                                      |
+| GET          | `/exams/:id`                 | The questions without the correct answers                                                                     |
+| POST         | `/exams/:id/attempts`        | `{ "answers": [{ "question_id": 5, "answer": "b" }] }`: the server counts the score; unanswered = wrong       |
+| GET          | `/results`                   | All my exam attempts                                                                                          |
+| GET, POST    | `/exercises/:id/submissions` | My homework for an exercise / send one: `answer` and/or `files` (form-data, up to 10); each send is a new row |
+| GET          | `/submissions`               | All my homework with its status, score and feedback                                                           |
 
 Errors are always JSON: `{ "error": "..." }`, plus `details` for
 validation errors (400). The client gets only "Internal server error" for
@@ -363,7 +367,7 @@ postman collection run postman/it-live-lms.postman_collection.json \
 
 ## Database
 
-19 tables in two files, split so each one can be imported into
+21 tables in two files, split so each one can be imported into
 [drawSQL](https://drawsql.app) as a diagram (the free plan allows 15
 tables per diagram), plus one setup file:
 

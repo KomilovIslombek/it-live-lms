@@ -2,7 +2,8 @@ import pool from "../db.js";
 import type { PoolClient } from "pg";
 
 export async function rowExists(
-  table: "courses" | "sections" | "lessons" | "materials" | "exams",
+  table:
+    "courses" | "sections" | "lessons" | "materials" | "exercises" | "exams",
   id: number,
 ) {
   const { rowCount } = await pool.query(

@@ -45,3 +45,5 @@ CREATE TRIGGER exercises_set_updated_at BEFORE UPDATE ON "exercises" FOR EACH RO
 CREATE TRIGGER exercise_files_set_updated_at BEFORE UPDATE ON "exercise_files" FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER exams_set_updated_at BEFORE UPDATE ON "exams" FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER exam_questions_set_updated_at BEFORE UPDATE ON "exam_questions" FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER exercise_submissions_set_updated_at BEFORE UPDATE ON "exercise_submissions" FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER submission_files_set_updated_at BEFORE UPDATE ON "submission_files" FOR EACH ROW EXECUTE FUNCTION set_updated_at();

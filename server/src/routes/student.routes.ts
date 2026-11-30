@@ -1,4 +1,10 @@
 import express from "express";
+import {
+  listMyExerciseSubmissions,
+  listMySubmissions,
+  submitHomework,
+} from "../controllers/submission.controller.js";
+import { uploadSubmissionFiles } from "../utils/upload.js";
 import { requireAuth, requireRole } from "../middleware/auth.middleware.js";
 import { studentEnrolled as enrolled } from "../middleware/course-access.middleware.js";
 import {
@@ -29,6 +35,19 @@ router.delete(
 
 router.get("/exams/:id", enrolled("exam", "id"), getMyExam);
 router.post("/exams/:id/attempts", enrolled("exam", "id"), submitAttempt);
+
+router.get(
+  "/exercises/:id/submissions",
+  enrolled("exercise", "id"),
+  listMyExerciseSubmissions,
+);
+router.post(
+  "/exercises/:id/submissions",
+  enrolled("exercise", "id"),
+  uploadSubmissionFiles,
+  submitHomework,
+);
+router.get("/submissions", listMySubmissions);
 
 router.get("/results", listMyResults);
 

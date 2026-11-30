@@ -10,6 +10,11 @@ const lessonFiles = (where: string) => `
   UNION ALL
   SELECT ef.file_path FROM exercise_files ef
     JOIN exercises x ON x.id = ef.exercise_id
+    JOIN lessons l ON l.id = x.lesson_id WHERE ${where}
+  UNION ALL
+  SELECT sf.file_path FROM submission_files sf
+    JOIN exercise_submissions es ON es.id = sf.submission_id
+    JOIN exercises x ON x.id = es.exercise_id
     JOIN lessons l ON l.id = x.lesson_id WHERE ${where}`;
 
 const FILES_OF = {
@@ -25,7 +30,16 @@ const FILES_OF = {
     "SELECT file_path AS path FROM material_files WHERE material_id = $1",
   exercise:
     "SELECT file_path AS path FROM exercise_files WHERE exercise_id = $1",
-  user: "SELECT profile_img AS path FROM users WHERE id = $1",
+  exerciseTree: `SELECT file_path AS path FROM exercise_files WHERE exercise_id = $1
+    UNION ALL
+    SELECT sf.file_path FROM submission_files sf
+      JOIN exercise_submissions es ON es.id = sf.submission_id
+      WHERE es.exercise_id = $1`,
+  user: `SELECT profile_img AS path FROM users WHERE id = $1
+    UNION ALL
+    SELECT sf.file_path FROM submission_files sf
+      JOIN exercise_submissions es ON es.id = sf.submission_id
+      WHERE es.user_id = $1`,
 } as const;
 
 export async function storedFilesOf(kind: keyof typeof FILES_OF, id: number) {

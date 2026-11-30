@@ -78,7 +78,7 @@ export async function deleteExercise(req: Request, res: Response) {
   const id = parseId(req.params.id);
   if (id === null) return res.status(400).json({ error: "Invalid id" });
 
-  const files = await storedFilesOf("exercise", id);
+  const files = await storedFilesOf("exerciseTree", id);
   const deleted = await exercises.remove(id);
   if (!deleted) return res.status(404).json({ error: "Exercise not found" });
   await deleteStoredFiles(files);

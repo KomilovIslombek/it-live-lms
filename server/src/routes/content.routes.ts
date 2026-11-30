@@ -43,6 +43,11 @@ import {
   listCourseResults,
   listCourseStudents,
 } from "../controllers/enrollment.controller.js";
+import {
+  getSubmission,
+  gradeSubmission,
+  listCourseSubmissions,
+} from "../controllers/submission.controller.js";
 import type { CourseGuard } from "../middleware/course-access.middleware.js";
 import { uploadAttachments, uploadLessonVideo } from "../utils/upload.js";
 
@@ -161,6 +166,14 @@ export function createContentRouter(guard: CourseGuard) {
     guard("course", "courseId"),
     listCourseResults,
   );
+
+  router.get(
+    "/courses/:courseId/submissions",
+    guard("course", "courseId"),
+    listCourseSubmissions,
+  );
+  router.get("/submissions/:id", guard("submission", "id"), getSubmission);
+  router.patch("/submissions/:id", guard("submission", "id"), gradeSubmission);
 
   return router;
 }

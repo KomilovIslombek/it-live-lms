@@ -7,7 +7,8 @@ export type ContentKind =
   | "material"
   | "exercise"
   | "exam"
-  | "question";
+  | "question"
+  | "submission";
 
 const COURSE_ID_OF: Record<ContentKind, string> = {
   course: "SELECT id AS course_id FROM courses WHERE id = $1",
@@ -27,6 +28,10 @@ const COURSE_ID_OF: Record<ContentKind, string> = {
     JOIN exams e ON e.id = q.exam_id
     JOIN lessons l ON l.id = e.lesson_id
     JOIN sections s ON s.id = l.section_id WHERE q.id = $1`,
+  submission: `SELECT s.course_id FROM exercise_submissions es
+    JOIN exercises x ON x.id = es.exercise_id
+    JOIN lessons l ON l.id = x.lesson_id
+    JOIN sections s ON s.id = l.section_id WHERE es.id = $1`,
 };
 
 export async function courseIdOf(kind: ContentKind, id: number) {

@@ -4242,6 +4242,177 @@
               ]
             },
             {
+              "name": "Submit homework with no answer and no file → 400",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/api/v1/student/exercises/{{exerciseId}}/submissions",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "answer",
+                      "value": "",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Says what is missing\", () => pm.expect(pm.response.json().details.answer).to.be.an(\"array\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Submit homework with an answer and a file",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/api/v1/student/exercises/{{exerciseId}}/submissions",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "answer",
+                      "value": "My page is in the zip. Live link: https://example.com",
+                      "type": "text"
+                    },
+                    {
+                      "key": "files",
+                      "type": "file",
+                      "src": "fixtures/code.zip"
+                    }
+                  ]
+                },
+                "description": "Homework (Uyga vazifa): text and/or files as form-data. Each send is a new row."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                      "const { submission } = pm.response.json();",
+                      "pm.test(\"Waits for the mentor\", () => { pm.expect(submission.status).to.eql(\"pending\"); pm.expect(submission.score).to.eql(null); });",
+                      "pm.test(\"Saved with its file\", () => pm.expect(submission.files.map((f) => f.file_name)).to.eql([\"code.zip\"]));",
+                      "pm.collectionVariables.set(\"submissionId\", submission.id);",
+                      "pm.collectionVariables.set(\"submissionFilePath\", submission.files[0].file_path);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Download my submitted file",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}{{submissionFilePath}}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "My submissions for this exercise",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/student/exercises/{{exerciseId}}/submissions"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Newest first, mine\", () => { const { submissions } = pm.response.json(); pm.expect(submissions[0].id).to.eql(Number(pm.collectionVariables.get(\"submissionId\"))); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "The lesson shows the last submission",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/student/lessons/{{lessonId}}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Pending on the exercise\", () => { const ex = pm.response.json().lesson.exercises.find((x) => x.id === Number(pm.collectionVariables.get(\"exerciseId\"))); pm.expect(ex.last_submission.status).to.eql(\"pending\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "All my homework",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/student/submissions"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Has course and exercise names\", () => { const s = pm.response.json().submissions[0]; pm.expect(s.course).to.be.a(\"string\"); pm.expect(s.exercise).to.be.a(\"string\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A student can't grade → 404",
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/api/v1/student/submissions/{{submissionId}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"accepted\",\n  \"score\": 100\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
               "name": "Undo: lesson not done",
               "request": {
                 "method": "DELETE",
@@ -4354,6 +4525,141 @@
                   }
                 }
               ]
+            },
+            {
+              "name": "Homework of my course",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/mentor/courses/{{courseId}}/submissions",
+                "description": "Pending homework comes first so the mentor sees what to review."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Pending first, with the student name\", () => { const s = pm.response.json().submissions[0]; pm.expect(s.status).to.eql(\"pending\"); pm.expect(s.student).to.be.a(\"string\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Only accepted homework (none yet)",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/mentor/courses/{{courseId}}/submissions?status=accepted"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Empty\", () => pm.expect(pm.response.json().submissions).to.eql([]));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Homework of someone else's course → 403",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/mentor/courses/{{otherCourseId}}/submissions"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Grade with status maybe → 400",
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/api/v1/mentor/submissions/{{submissionId}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"maybe\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Accept the homework with a score",
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/api/v1/mentor/submissions/{{submissionId}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"accepted\",\n  \"score\": 90,\n  \"feedback\": \"Good work\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "const { submission } = pm.response.json();",
+                      "pm.test(\"Accepted, 90, with feedback\", () => { pm.expect(submission.status).to.eql(\"accepted\"); pm.expect(submission.score).to.eql(90); pm.expect(submission.feedback).to.eql(\"Good work\"); });",
+                      "pm.test(\"Graded by this mentor\", () => { pm.expect(submission.graded_by).to.eql(Number(pm.collectionVariables.get(\"mentorId\"))); pm.expect(submission.graded_at).to.be.a(\"string\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Open the graded homework",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/mentor/submissions/{{submissionId}}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Still accepted\", () => pm.expect(pm.response.json().submission.status).to.eql(\"accepted\"));"
+                    ]
+                  }
+                }
+              ]
             }
           ]
         },
@@ -4402,6 +4708,25 @@
                     "exec": [
                       "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
                       "pm.test(\"Three\", () => pm.expect(pm.response.json().results.length).to.eql(3));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Homework as admin",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/admin/courses/{{courseId}}/submissions"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"The accepted one is there\", () => pm.expect(pm.response.json().submissions.some((s) => s.status === \"accepted\")).to.be.true);"
                     ]
                   }
                 }
@@ -4492,6 +4817,24 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "The submitted file is gone with the exercise → 404",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}{{submissionFilePath}}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
                     ]
                   }
                 }
@@ -4715,6 +5058,14 @@
     },
     {
       "key": "oldBannerPath",
+      "value": ""
+    },
+    {
+      "key": "submissionId",
+      "value": ""
+    },
+    {
+      "key": "submissionFilePath",
       "value": ""
     }
   ]

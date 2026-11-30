@@ -126,9 +126,39 @@ export async function findMyLesson(lessonId: number, userId: number) {
     ),
   ]);
 
+  const { rows: latest } = await pool.query<{
+    exercise_id: number;
+    id: number;
+    status: string;
+    score: number | null;
+    feedback: string | null;
+    created_at: Date;
+  }>(
+    `SELECT DISTINCT ON (exercise_id) exercise_id, id, status, score, feedback, created_at
+      FROM exercise_submissions
+      WHERE user_id = $1 AND exercise_id = ANY($2::int[])
+      ORDER BY exercise_id, id DESC`,
+    [userId, exercises.map((exercise) => exercise.id)],
+  );
+  const lastOf = new Map(latest.map((row) => [row.exercise_id, row]));
+
   return {
     ...lesson,
-    exercises,
+    exercises: exercises.map((exercise) => {
+      const last = lastOf.get(exercise.id);
+      return {
+        ...exercise,
+        last_submission: last
+          ? {
+              id: last.id,
+              status: last.status,
+              score: last.score,
+              feedback: last.feedback,
+              created_at: last.created_at,
+            }
+          : null,
+      };
+    }),
     exams: examsResult.rows,
     completed: progressResult.rows.length > 0,
     completed_at: progressResult.rows[0]?.completed_at ?? null,

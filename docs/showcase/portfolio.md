@@ -29,9 +29,9 @@ TypeScript. Admins manage users, courses and content; mentors work only in
 their own courses; students follow lessons, track progress and take exams
 that are scored on the server.
 
-- REST API in Express 5 with hand-written PostgreSQL (19 tables, transactions, migrations) and role-based access down to the course level
+- REST API in Express 5 with hand-written PostgreSQL (21 tables, transactions, migrations) and role-based access down to the course level
 - React 19 dashboard with TanStack Query, react-hook-form + zod and shadcn/ui, with real loading, empty and error states
-- 166 Postman API tests (306 assertions, 0 failed), Docker image, deployed on Render
+- 181 Postman API tests (333 assertions, 0 failed), Docker image, deployed on Render
 
 **Stack:** TypeScript, React, Vite, Tailwind CSS, shadcn/ui, TanStack
 Query, Zod, Node.js, Express, PostgreSQL, JWT, Docker, Postman, Render

@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pool from "../db.js";
@@ -34,5 +34,14 @@ if (rows[0]?.users) {
     client.release();
   }
 }
+
+const MIGRATIONS_DIR = path.join(SCHEMA_DIR, "migrations");
+const migrations = (await readdir(MIGRATIONS_DIR))
+  .filter((name) => name.endsWith(".sql"))
+  .sort();
+for (const name of migrations) {
+  await pool.query(await readFile(path.join(MIGRATIONS_DIR, name), "utf8"));
+}
+console.log(`Migrations checked: ${migrations.length}`);
 
 await pool.end();
