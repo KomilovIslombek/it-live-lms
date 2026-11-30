@@ -188,7 +188,7 @@ sidebar, top bar, Uzbek with a language switch); (6) landing page with
 motion; (7) docs and showcase refresh. Payments, comments, Q&A,
 registration/OTP and certificates stay out until they have a backend.
 
-### Landing page (2026-11-30, side session, branch `claude/exciting-panini-5baa06`, not pushed)
+### Landing page (2026-11-30, side session, branch `claude/exciting-panini-5baa06`, pushed, PR #1 open, not merged)
 
 - `client/src/features/landing/`: header (logo, nav, Kurslar dropdown of
   real categories, O‘z/En, light/dark), hero with a lazy react-three-fiber
