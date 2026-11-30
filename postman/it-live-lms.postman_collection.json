@@ -36,6 +36,166 @@
       ]
     },
     {
+      "name": "Public site",
+      "description": "Read-only data for the landing page. No login: every request here is sent without cookies.",
+      "item": [
+        {
+          "name": "Public courses",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/public/courses?limit=4",
+            "description": "Published courses (course and category status true), most students first. Query: category_id, limit (1-24, default 8)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Has courses and total\", () => {",
+                  "  pm.expect(body.courses).to.be.an(\"array\");",
+                  "  pm.expect(body.courses.length).to.be.at.most(4);",
+                  "  pm.expect(body.total).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"Each course has the card fields\", () => {",
+                  "  body.courses.forEach((course) => {",
+                  "    pm.expect(course).to.include.keys(\"id\", \"title\", \"description\", \"price\", \"banner\", \"category_id\", \"category\", \"level\", \"students_count\", \"lessons_count\", \"mentor\");",
+                  "    pm.expect(course.price).to.be.a(\"string\");",
+                  "    pm.expect(course.students_count).to.be.a(\"number\");",
+                  "  });",
+                  "});",
+                  "pm.test(\"Mentor has no private fields\", () => {",
+                  "  body.courses.forEach((course) => {",
+                  "    if (!course.mentor) return;",
+                  "    pm.expect(Object.keys(course.mentor).sort()).to.eql([\"full_name\", \"id\", \"job\", \"profile_img\"]);",
+                  "  });",
+                  "});",
+                  "if (body.courses[0]) pm.collectionVariables.set(\"publicCategoryId\", body.courses[0].category_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public courses by category",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/public/courses?category_id={{publicCategoryId}}",
+            "description": "Only the courses of one category. Uses the category of the first course above (falls back to 1)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Every course is in the asked category\", () => {",
+                  "  const id = Number(pm.request.url.query.get(\"category_id\"));",
+                  "  pm.response.json().courses.forEach((course) => pm.expect(course.category_id).to.eql(id));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public courses, bad query → 400",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/public/courses?limit=0&category_id=abc",
+            "description": "zod rejects limit below 1 and a category_id that is not a positive integer."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Names both fields\", () => {",
+                  "  const { details } = pm.response.json();",
+                  "  pm.expect(details).to.include.keys(\"limit\", \"category_id\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public categories",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/public/categories",
+            "description": "Active categories that have at least one published course, for the filter chips."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Each category has a course count above 0\", () => {",
+                  "  const { categories } = pm.response.json();",
+                  "  pm.expect(categories).to.be.an(\"array\");",
+                  "  categories.forEach((category) => {",
+                  "    pm.expect(category).to.include.keys(\"id\", \"title\", \"slug\", \"courses_count\");",
+                  "    pm.expect(category.courses_count).to.be.above(0);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public mentors",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/public/mentors?limit=8",
+            "description": "Active mentors: id, full_name, job and profile_img only. Never phone, email or the password hash."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Only public fields\", () => {",
+                  "  const { mentors } = pm.response.json();",
+                  "  pm.expect(mentors).to.be.an(\"array\");",
+                  "  pm.expect(mentors.length).to.be.at.most(8);",
+                  "  mentors.forEach((mentor) => {",
+                  "    pm.expect(Object.keys(mentor).sort()).to.eql([\"full_name\", \"id\", \"job\", \"profile_img\"]);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Auth",
       "item": [
         {
@@ -5067,6 +5227,10 @@
     {
       "key": "submissionFilePath",
       "value": ""
+    },
+    {
+      "key": "publicCategoryId",
+      "value": "1"
     }
   ]
 }

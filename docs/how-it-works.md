@@ -813,3 +813,34 @@ PostgreSQL, связанные через `DATABASE_URL`. Бесплатный �
   английский. Выбор хранится в `localStorage`. Библиотеку (i18next) не
   брали: для двух языков хватает 40 строк кода.
   [React context](https://react.dev/learn/passing-data-deeply-with-context)
+
+## 15. Лендинг (публичная страница)
+
+- **Где:** `client/src/features/landing/`. Открывается на `/`, если
+  пользователь не вошёл; вошедшего `HomeRedirect` отправляет в его панель.
+  Страница грузится лениво (`React.lazy`), поэтому админка не тянет её код.
+- **Данные только настоящие.** Три публичных маршрута без логина
+  (`server/src/routes/public.routes.ts`): курсы, категории, менторы. Ментор
+  отдаётся только с `id`, `full_name`, `job`, `profile_img` — телефон и
+  почта наружу не выходят. Отзывов (Izohlar) в базе нет, поэтому секции
+  нет; звёзд рейтинга тоже нет — вместо них уровень, число уроков и
+  студентов. Запрос проверяет zod (`public.schema.ts`).
+- **Анимации:** [GSAP](https://gsap.com/docs/v3/) +
+  [ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/) через
+  хук [`useGSAP`](https://gsap.com/resources/React) (сам убирает анимации
+  при уходе со страницы). Заголовок появляется по словам, карточки — по
+  мере прокрутки (`ScrollTrigger.batch`), фото менторов слегка едут
+  (параллакс). Анимируются только `transform` и `opacity` —
+  [почему](https://web.dev/articles/animations-guide).
+- **3D-плитки в герое:** [react-three-fiber](https://r3f.docs.pmnd.rs/)
+  (React-обёртка над three.js). Это отдельный файл `hero-scene.tsx`,
+  он грузится вторым (~245 КБ gzip), а пока его нет, видна CSS-копия тех
+  же плиток. Сцена рисует кадры только когда видна на экране.
+- **Доступность:** при
+  [`prefers-reduced-motion`](https://developer.mozilla.org/docs/Web/CSS/@media/prefers-reduced-motion)
+  3D не грузится и анимаций нет (`gsap.matchMedia`). Тёмная тема — класс
+  `dark` на `<html>`, пока открыт лендинг; цвета — CSS-переменные
+  `--l-*` в `landing.css`.
+- **Карта мира** в синей полосе — точки на `<canvas>`, по ним бежит
+  световая волна; цикл останавливается, когда полоса не видна
+  ([IntersectionObserver](https://developer.mozilla.org/docs/Web/API/Intersection_Observer_API)).
