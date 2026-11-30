@@ -101,7 +101,7 @@ export function LoginPage() {
                 <span className="flex size-8 items-center justify-center rounded-md bg-white/10">
                   <Icon className="size-4" />
                 </span>
-                {text}
+                {t(text)}
               </li>
             ))}
           </ul>

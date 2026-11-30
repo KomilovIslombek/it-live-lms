@@ -14,9 +14,10 @@ the first visit after a quiet spell takes about a minute to wake up).
 
 ![IT Live LMS: admin dashboard and student view](docs/showcase/cover-1600x1200.png)
 
-**Walkthrough (38 s):** [docs/showcase/walkthrough.mp4](docs/showcase/walkthrough.mp4) shows an
-admin signing in, searching and filtering users, opening the course form,
-then a student marking a lesson done while the progress bar updates.
+**Walkthrough (39 s):** [docs/showcase/walkthrough.mp4](docs/showcase/walkthrough.mp4) shows an
+admin opening a course, its sections, a lesson with its tasks and the exam
+questions, then a student opening the lesson, the graded homework and
+taking the exam.
 
 ## Tech stack and engineering
 
@@ -83,7 +84,8 @@ server/                  Express API
   uploads/               uploaded files, served at /uploads (not in git)
 docs/database/           database schema (source of truth)
 docs/how-it-works.md     how the project works, in Russian
-docs/screenshots/        screenshots of the app
+docs/showcase/           screenshots, cover banner, walkthrough video, portfolio texts
+docs/figma/              the Figma frames used as reference
 postman/                 Postman collection, environment, fixtures/ (test files)
 docker-compose.yml       PostgreSQL for local development
 ```
@@ -180,13 +182,13 @@ removes all three.
 
 ## Screenshots
 
-| Sign in                                          | Users                                                  |
-| ------------------------------------------------ | ------------------------------------------------------ |
-| ![Sign in](docs/screenshots/login.png)           | ![Users](docs/screenshots/admin-users.png)             |
-| **Courses**                                      | **Mentor: my courses**                                 |
-| ![Courses](docs/screenshots/admin-courses.png)   | ![Mentor](docs/screenshots/mentor-courses.png)         |
-| **Student: my courses**                          | **Student: a course with progress**                    |
-| ![Student](docs/screenshots/student-courses.png) | ![Student course](docs/screenshots/student-course.png) |
+| Admin: dashboard                                       | Admin: course sections                                   |
+| ------------------------------------------------------ | -------------------------------------------------------- |
+| ![Dashboard](docs/showcase/02-admin-dashboard.png)     | ![Course sections](docs/showcase/05-course-sections.png) |
+| **Admin: lesson materials, tasks, exams**              | **Admin: users**                                         |
+| ![Lesson editor](docs/showcase/06-lesson-editor.png)   | ![Users](docs/showcase/03-admin-users.png)               |
+| **Student: lesson with homework**                      | **Mentor: homework review**                              |
+| ![Student lesson](docs/showcase/07-student-lesson.png) | ![Mentor homework](docs/showcase/08-mentor-homework.png) |
 
 The data in the screenshots was created through the app's own API on a
 local test database.

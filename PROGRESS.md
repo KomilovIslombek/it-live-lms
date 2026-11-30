@@ -33,7 +33,7 @@ Claude writes the code and explains it in `docs/how-it-works.md` §12).
   redirect (student → `/admin` goes to `/student`), 404, server down →
   error state → back after "Try again", mobile width. `npm run lint` and
   `npm run build` are clean.
-- Screenshots in `docs/screenshots/` (1440×900, headless Edge via CDP),
+- Screenshots (later moved to `docs/showcase/`, 2026-11-30; 1440×900, headless Edge via CDP),
   used in the README.
 
 **Not built in the client yet:** course content screens (sections,
@@ -172,6 +172,12 @@ done from the Figma list: notifications/settings buttons (no backend, so
 not drawn), profile pages, payments, comments, Q&A, registration/OTP,
 certificates, per-role user pages, Excel export. Landing page: proposed as
 its own session (card "Animated landing page for IT Live LMS").
+
+**Showcase refreshed 2026-11-30:** `docs/showcase/` now has 8 screenshots
+of the new screens (Uzbek UI), the cover with 181 tests / 21 tables, and a
+39 s walkthrough of the course builder, homework and exam; the old
+`docs/screenshots/` folder was removed. **Not pushed yet** (ask). Render
+redeploys on push; its database gets migration 002 on start.
 
 **Order agreed with the request:** (1) homework submissions + grading
 (new table, migration 002, API, Postman); (2) admin/mentor content editor

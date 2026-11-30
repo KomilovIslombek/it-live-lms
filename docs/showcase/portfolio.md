@@ -2,11 +2,11 @@
 
 Ready to paste. Files in this folder:
 
-| File                                     | Use it for                                            |
-| ---------------------------------------- | ----------------------------------------------------- |
-| `cover-1600x1200.png`                    | Cover / thumbnail (Upwork, Contra, Behance)           |
-| `walkthrough.mp4`                        | 38 s screen recording of the real app, 1440×900, 1 MB |
-| `01-login.png` … `06-student-course.png` | Gallery images (2880×1800)                            |
+| File                                      | Use it for                                                  |
+| ----------------------------------------- | ----------------------------------------------------------- |
+| `cover-1600x1200.png`                     | Cover / thumbnail (Upwork, Contra, Behance)                 |
+| `walkthrough.mp4`                         | 39 s screen recording of the real app, 1440×900, under 1 MB |
+| `01-login.png` … `08-mentor-homework.png` | Gallery images (2880×1800)                                  |
 
 Live demo: https://it-live-lms-5csu.onrender.com (free hosting: the first
 visit after a quiet spell takes about a minute).
@@ -30,7 +30,8 @@ their own courses; students follow lessons, track progress and take exams
 that are scored on the server.
 
 - REST API in Express 5 with hand-written PostgreSQL (21 tables, transactions, migrations) and role-based access down to the course level
-- React 19 dashboard with TanStack Query, react-hook-form + zod and shadcn/ui, with real loading, empty and error states
+- Course builder (sections, lessons with video, materials, tasks, exams), homework with mentor grading, exams scored on the server
+- React 19 dashboard with TanStack Query, react-hook-form + zod and shadcn/ui, Uzbek and English, with real loading, empty and error states
 - 181 Postman API tests (333 assertions, 0 failed), Docker image, deployed on Render
 
 **Stack:** TypeScript, React, Vite, Tailwind CSS, shadcn/ui, TanStack
