@@ -152,7 +152,7 @@ upgrades the Figma plan.
 | Admin: Results (1)                                                                                                                                                                    | API done (`/courses/:id/results`), no screen                                                                                                        |
 | Mentor: Courses (10), Sections (2), "add in tabs" sections/lessons/materials/exams (8), Students (5), Assistants (5), Results (2), Questions/Q&A (2), Profile (3), Comments, Payments | My courses only; content API done; Q&A has no table                                                                                                 |
 | Student: Main (1), Video view (6 + sidebar), Mobile (10: Q&A, materials, task, result, quiz)                                                                                          | My courses + course page + mark done; **no lesson/video page, exams, homework**                                                                     |
-| Landing: Landing, Courses, Course single page (12), About us, Auth (7), Tablet (5), Mobile (6)                                                                                        | Not built                                                                                                                                           |
+| Landing: Landing, Courses, Course single page (12), About us, Auth (7), Tablet (5), Mobile (6)                                                                                        | Landing built 2026-11-30 (own branch); course page, about-us, auth pages not built                                                                  |
 | Certificate                                                                                                                                                                           | Not built                                                                                                                                           |
 
 **Done 2026-11-30 (steps 1-5 below):** homework backend (`3d80dad`);
@@ -192,6 +192,33 @@ triggers with the data kept (6 courses, 10 users).
 sidebar, top bar, Uzbek with a language switch); (6) landing page with
 motion; (7) docs and showcase refresh. Payments, comments, Q&A,
 registration/OTP and certificates stay out until they have a backend.
+
+### Landing page (2026-11-30, side session, branch `claude/exciting-panini-5baa06`, pushed, PR #1 open, not merged)
+
+- `client/src/features/landing/`: header (logo, nav, Kurslar dropdown of
+  real categories, O‘z/En, light/dark), hero with a lazy react-three-fiber
+  scene (7 glossy code tiles, float, pointer parallax, scroll turn; CSS
+  copy shown first), Ommabop kurslar (real courses, category chips,
+  "see all" when there are more than 6), Bizga qo‘shiling, the blue band
+  with a canvas dotted world map, Tajribali Mentorlar (real mentors,
+  initials when no photo), footer. GSAP + ScrollTrigger via `useGSAP`;
+  reduced motion → no 3D, no scroll animation.
+- Left out on purpose (no data or no backend): Izohlar testimonials, star
+  ratings, favourite hearts, mentor social links, Intro video,
+  Terminlar / Xavfsizlik links, registration (buttons say Kirish and go to
+  `/login`). Open question for the owner: real contact links for a
+  "Bog‘lanish" item.
+- Server: `GET /api/v1/public/courses|categories|mentors` (no auth,
+  zod query, 60 s cache header). Postman folder **Public site** (5
+  requests). Whole collection on a scratch DB with demo data: 186
+  requests, 345 assertions, 0 failed.
+- `/` shows the landing to logged-out visitors (`HomeRedirect` in
+  `require-role.tsx`); logged-in users still go to their panel (checked).
+- New deps: gsap 3.15.1, @gsap/react 2.1.2, three 0.187, @react-three/fiber
+  9.8.2, @fontsource-variable/inter (the Figma font). Chunks: landing
+  147 KB (55 gzip), 3D 925 KB (245 gzip, lazy), main bundle unchanged.
+- Checked with headless Edge at 1440 and 390, dark theme, reduced motion,
+  English, category filter. Cloud Postman copy not synced (re-import).
 
 ### Client notes for the next session
 
@@ -481,7 +508,7 @@ Status: done / in progress / next / later
 7. [in progress] Student sees their courses and lessons, with progress (API done; client: courses, lessons list, mark done; lesson page and exams next)
 8. [later] Mentor side: assignments, exams, grading, results
 9. [later] Extras: dashboard stats, payments, comments, certificates,
-   Excel export, landing page
+   Excel export (landing page done 2026-11-30)
 10. [later] Hardening: indexes (with EXPLAIN ANALYZE), tests, i18n, mobile
 
 Steps 1–7 are v1: a deployed project the user can show.

@@ -1,6 +1,9 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
 import { FullScreenLoader, ErrorState } from "@/components/states";
 import { homePathByRole, useMe, type Role } from "./auth-api";
+
+const LandingPage = lazy(() => import("@/features/landing/landing-page"));
 
 export function RequireRole({ roles }: { roles: Role[] }) {
   const location = useLocation();
@@ -39,5 +42,11 @@ export function HomeRedirect() {
     );
   }
 
-  return <Navigate to={user ? homePathByRole[user.role] : "/login"} replace />;
+  if (user) return <Navigate to={homePathByRole[user.role]} replace />;
+
+  return (
+    <Suspense fallback={<FullScreenLoader />}>
+      <LandingPage />
+    </Suspense>
+  );
 }

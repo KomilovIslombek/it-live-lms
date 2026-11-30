@@ -1,0 +1,100 @@
+body:has(.landing) {
+  --l-bg: #fcfcfd;
+  --l-surface: #ffffff;
+  --l-soft: #f4f6fa;
+  --l-ink: #101828;
+  --l-text: #475467;
+  --l-faint: #98a2b3;
+  --l-line: #eaecf0;
+  --l-blue: #3b82f6;
+  --l-blue-hover: #2f6fe0;
+  --l-band: #3b82f6;
+  --l-glow-a: rgba(59, 130, 246, 0.16);
+  --l-glow-b: rgba(251, 186, 140, 0.2);
+  --l-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06);
+}
+
+.landing {
+  font-family: "Inter Variable", "Geist Variable", system-ui, sans-serif;
+  background: var(--l-bg);
+  color: var(--l-ink);
+  font-feature-settings: "cv11", "ss01";
+}
+
+html.dark body:has(.landing) {
+  --l-bg: #0b111d;
+  --l-surface: #121a29;
+  --l-soft: #172133;
+  --l-ink: #f2f4f7;
+  --l-text: #a4adbd;
+  --l-faint: #6b778c;
+  --l-line: #1f2a3c;
+  --l-blue: #4c8df8;
+  --l-blue-hover: #6aa1fa;
+  --l-band: #2563eb;
+  --l-glow-a: rgba(76, 141, 248, 0.2);
+  --l-glow-b: rgba(236, 72, 153, 0.1);
+  --l-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+.landing-headline-gradient {
+  background-image: linear-gradient(
+    90deg,
+    #7c4ddb 0%,
+    #d1337f 45%,
+    #f0141e 70%,
+    #f0141e 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.landing-word {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+  vertical-align: top;
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+}
+
+.landing-word > span {
+  display: inline-block;
+}
+
+.landing-header[data-scrolled="true"] {
+  background: color-mix(in srgb, var(--l-surface) 82%, transparent);
+  box-shadow: 0 1px 0 var(--l-line);
+  backdrop-filter: saturate(1.4) blur(12px);
+}
+
+.landing-scroll-x {
+  scrollbar-width: none;
+}
+
+.landing-scroll-x::-webkit-scrollbar {
+  display: none;
+}
+
+.landing-art-tile {
+  animation: landing-float 6s ease-in-out infinite;
+}
+
+@keyframes landing-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-art-tile {
+    animation: none;
+  }
+}
