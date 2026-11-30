@@ -206,8 +206,10 @@ registration/OTP and certificates stay out until they have a backend.
 - Left out on purpose (no data or no backend): Izohlar testimonials, star
   ratings, favourite hearts, mentor social links, Intro video,
   Terminlar / Xavfsizlik links, registration (buttons say Kirish and go to
-  `/login`). Open question for the owner: real contact links for a
-  "Bog‘lanish" item.
+  `/login`). Contacts added 2026-11-30 from the owner (phone, Telegram, email,
+  website): "Bog‘lanish" in the nav scrolls to the footer block
+  (`contacts.tsx`). The header also kept its background at the page bottom
+  only after replacing the `onToggle` (end: max) check with `scroll() > 8`.
 - Server: `GET /api/v1/public/courses|categories|mentors` (no auth,
   zod query, 60 s cache header). Postman folder **Public site** (5
   requests). Whole collection on a scratch DB with demo data: 186

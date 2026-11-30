@@ -58,12 +58,14 @@ export function LandingHeader({
   useGSAP(() => {
     const header = headerRef.current;
     if (!header) return;
+    const mark = (self: ScrollTrigger) => {
+      header.dataset.scrolled = String(self.scroll() > 8);
+    };
     ScrollTrigger.create({
-      start: 8,
+      start: 0,
       end: "max",
-      onToggle: (self) => {
-        header.dataset.scrolled = String(self.isActive);
-      },
+      onUpdate: mark,
+      onRefresh: mark,
     });
   });
 
@@ -132,6 +134,9 @@ export function LandingHeader({
           <a href="#mentors" className={navLink}>
             {text.navMentors}
           </a>
+          <a href="#contact" className={navLink}>
+            {text.navContact}
+          </a>
         </nav>
 
         <div className="ml-auto flex items-center gap-3">
@@ -196,6 +201,7 @@ export function LandingHeader({
                   ["courses", text.navCourses],
                   ["about", text.navAbout],
                   ["mentors", text.navMentors],
+                  ["contact", text.navContact],
                 ].map(([id, label]) => (
                   <SheetClose asChild key={id}>
                     <a

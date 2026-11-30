@@ -5,6 +5,7 @@ const uz = {
   navCourses: "Kurslar",
   navAbout: "Biz haqimizda",
   navMentors: "Mentorlar",
+  navContact: "Bog‘lanish",
   allCategories: "Barcha kurslar",
   signIn: "Kirish",
   themeDark: "Tungi rejim",
@@ -52,6 +53,10 @@ const uz = {
   footerText: "Eng kuchlilar biz bilan qoladi!",
   footerCourses: "Kurslarni ko‘rish",
   rights: "Barcha huquqlar himoyalangan",
+  contactTitle: "Bog‘lanish",
+  contactPhone: "Telefon",
+  contactEmail: "Email",
+  contactWebsite: "Sayt",
   designCredit: "Dizayn: IT Live Academy",
 };
 
@@ -62,6 +67,7 @@ const en: Record<Key, string> = {
   navCourses: "Courses",
   navAbout: "About us",
   navMentors: "Mentors",
+  navContact: "Contact",
   allCategories: "All courses",
   signIn: "Sign in",
   themeDark: "Dark mode",
@@ -109,6 +115,10 @@ const en: Record<Key, string> = {
   footerText: "The strongest stay with us!",
   footerCourses: "See the courses",
   rights: "All rights reserved",
+  contactTitle: "Contact",
+  contactPhone: "Phone",
+  contactEmail: "Email",
+  contactWebsite: "Website",
   designCredit: "Design: IT Live Academy",
 };
 

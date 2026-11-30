@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { ContactList } from "./contacts";
 import { LandingLogo } from "./landing-header";
 import { scrollToSection } from "./motion";
 import { useLandingText } from "./landing-text";
@@ -6,7 +7,10 @@ import { useLandingText } from "./landing-text";
 export function LandingFooter() {
   const text = useLandingText();
   return (
-    <footer className="border-t border-(--l-line) bg-(--l-surface)">
+    <footer
+      id="contact"
+      className="scroll-mt-20 border-t border-(--l-line) bg-(--l-surface)"
+    >
       <div className="mx-auto max-w-[1180px] px-5 pt-16 pb-8 text-center md:px-8">
         <LandingLogo />
         <h2 className="mt-6 text-2xl font-semibold tracking-[-0.01em] text-(--l-ink) lg:text-[28px]">
@@ -28,7 +32,15 @@ export function LandingFooter() {
             {text.signIn}
           </Link>
         </div>
-        <div className="mt-14 flex flex-col items-center justify-between gap-2 border-t border-(--l-line) pt-6 text-sm text-(--l-faint) sm:flex-row">
+        <div className="mt-14">
+          <h3 className="text-lg font-semibold text-(--l-ink)">
+            {text.contactTitle}
+          </h3>
+          <div className="mt-5">
+            <ContactList text={text} />
+          </div>
+        </div>
+        <div className="mt-12 flex flex-col items-center justify-between gap-2 border-t border-(--l-line) pt-6 text-sm text-(--l-faint) sm:flex-row">
           <p>
             © {new Date().getFullYear()}. {text.rights}
           </p>
