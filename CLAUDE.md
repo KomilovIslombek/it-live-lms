@@ -237,13 +237,14 @@ Vite, some Tailwind and shadcn. Docker: theory from videos only.
   `C:\Users\i7\AppData\Local\Programs\DockerDesktop`).
 - curl over plain http still sends the `Secure` login cookie to
   `localhost`, so production-mode checks with `-c`/`-b` work locally.
-- Render does NOT auto-deploy on push here (found 2026-11-30, checked
-  again after pushing `6df325c`: no deploy after 60+ s). Settings → Build
-  shows "Source: KomilovIslombek/it-live-lms" and Auto-Deploy "On Commit",
-  but that only means Render knows the public repo URL; without the Render
-  GitHub App on the repo, GitHub never tells Render about new commits. Fix
-  (owner): https://github.com/apps/render/installations/new → only
-  `it-live-lms` → Install. Until then, after each push run the Render MCP
-  `trigger_deploy` on `srv-dc4nd6ajnfac73eoqgug` and check the deploy.
+- Render auto-deploy (fixed 2026-11-30). The service was created from the
+  public repo URL, so GitHub never told Render about pushes. Installing the
+  Render GitHub App (github.com/settings/installations, only `it-live-lms`)
+  was NOT enough on its own: Render must also have GitHub as its Git
+  provider. Done by Claude in Chrome: service Settings → Build → Source →
+  Edit → Git Provider → GitHub (OAuth popup) → pick
+  `KomilovIslombek/it-live-lms` → branch `main`, Docker → Deploy. If a
+  push ever shows no deploy again, check that link first, and meanwhile use
+  the Render MCP `trigger_deploy` on `srv-dc4nd6ajnfac73eoqgug`.
   `401` on `/api/v1/student/...` proves nothing: `requireAuth` answers
   401 even for routes that don't exist.

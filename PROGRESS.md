@@ -218,7 +218,9 @@ registration/OTP and certificates stay out until they have a backend.
   9.8.2, @fontsource-variable/inter (the Figma font). Chunks: landing
   147 KB (55 gzip), 3D 925 KB (245 gzip, lazy), main bundle unchanged.
 - Checked with headless Edge at 1440 and 390, dark theme, reduced motion,
-  English, category filter. Cloud Postman copy not synced (re-import).
+  English, category filter. Cloud Postman copy synced 2026-11-30 (Postman
+  desktop app, Import from the raw GitHub link → Replace; Public site
+  folder is there, no duplicate).
 
 ### Landing page live (2026-11-30)
 
