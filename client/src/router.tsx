@@ -10,6 +10,17 @@ import { CatalogPage } from "@/features/admin/catalog-page";
 import { MentorCoursesPage } from "@/features/mentor/mentor-courses-page";
 import { StudentCoursesPage } from "@/features/student/student-courses-page";
 import { StudentCoursePage } from "@/features/student/student-course-page";
+import { CoursePage } from "@/features/content/course-page";
+import { StudentLessonPage } from "@/features/student/student-lesson-page";
+import { StudentExamPage } from "@/features/student/student-exam-page";
+import { SectionPage } from "@/features/content/section-page";
+import { LessonPage } from "@/features/content/lesson-page";
+
+const contentRoutes = [
+  { path: "courses/:courseId", element: <CoursePage /> },
+  { path: "sections/:sectionId", element: <SectionPage /> },
+  { path: "lessons/:lessonId", element: <LessonPage /> },
+];
 
 export const router = createBrowserRouter([
   { path: "/", element: <HomeRedirect /> },
@@ -29,6 +40,7 @@ export const router = createBrowserRouter([
           { path: "users", element: <UsersPage /> },
           { path: "courses", element: <CoursesPage /> },
           { path: "catalog", element: <CatalogPage /> },
+          ...contentRoutes,
         ],
       },
     ],
@@ -39,7 +51,10 @@ export const router = createBrowserRouter([
       {
         path: "/mentor",
         element: <AppShell />,
-        children: [{ index: true, element: <MentorCoursesPage /> }],
+        children: [
+          { index: true, element: <MentorCoursesPage /> },
+          ...contentRoutes,
+        ],
       },
     ],
   },
@@ -52,6 +67,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <StudentCoursesPage /> },
           { path: "courses/:courseId", element: <StudentCoursePage /> },
+          { path: "lessons/:lessonId", element: <StudentLessonPage /> },
+          { path: "exams/:examId", element: <StudentExamPage /> },
         ],
       },
     ],

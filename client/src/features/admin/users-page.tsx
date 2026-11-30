@@ -44,6 +44,7 @@ import {
 } from "./admin-api";
 import { RoleBadge } from "./role-badge";
 import { UserFormDialog } from "./user-form-dialog";
+import { useT } from "@/lib/i18n";
 
 const LIMIT = 10;
 const roles: Role[] = ["admin", "mentor", "assistant", "student"];
@@ -59,6 +60,7 @@ function isRole(value: string | null): value is Role {
 }
 
 export function UsersPage() {
+  const t = useT();
   const [page, setPage] = useState(1);
   const [role, setRole] = useState<Role | undefined>(undefined);
   const [search, setSearch] = useState("");
@@ -81,7 +83,7 @@ export function UsersPage() {
         description="Admins, mentors, assistants and students of the school."
         actions={
           <Button onClick={() => setCreating(true)}>
-            <Plus /> Add user
+            <Plus /> {t("Add user")}
           </Button>
         }
       />
@@ -95,9 +97,9 @@ export function UsersPage() {
               setSearch(event.target.value);
               setPage(1);
             }}
-            placeholder="Search by name or phone"
+            placeholder={t("Search by name or phone")}
             className="pl-8"
-            aria-label="Search users"
+            aria-label={t("Search users")}
           />
         </div>
         <Select
@@ -107,14 +109,17 @@ export function UsersPage() {
             setPage(1);
           }}
         >
-          <SelectTrigger className="w-full sm:w-44" aria-label="Filter by role">
+          <SelectTrigger
+            className="w-full sm:w-44"
+            aria-label={t("Filter by role")}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All roles</SelectItem>
+            <SelectItem value="all">{t("All roles")}</SelectItem>
             {roles.map((r) => (
               <SelectItem key={r} value={r}>
-                {roleLabel[r]}
+                {t(roleLabel[r])}
               </SelectItem>
             ))}
           </SelectContent>
@@ -127,8 +132,8 @@ export function UsersPage() {
         filtered ? (
           <EmptyState
             icon={<Search />}
-            title="No users match"
-            description="Try another name, phone or role."
+            title={t("No users match")}
+            description={t("Try another name, phone or role.")}
             action={
               <Button
                 variant="outline"
@@ -139,18 +144,18 @@ export function UsersPage() {
                   setPage(1);
                 }}
               >
-                Clear filters
+                {t("Clear filters")}
               </Button>
             }
           />
         ) : (
           <EmptyState
             icon={<Users />}
-            title="No users yet"
-            description="Add the first mentor or student."
+            title={t("No users yet")}
+            description={t("Add the first mentor or student.")}
             action={
               <Button size="sm" onClick={() => setCreating(true)}>
-                <Plus /> Add user
+                <Plus /> {t("Add user")}
               </Button>
             }
           />
@@ -160,11 +165,13 @@ export function UsersPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="pl-4">Name</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="hidden md:table-cell">Joined</TableHead>
+                <TableHead className="pl-4">{t("Name")}</TableHead>
+                <TableHead>{t("Phone")}</TableHead>
+                <TableHead>{t("Role")}</TableHead>
+                <TableHead>{t("Status")}</TableHead>
+                <TableHead className="hidden md:table-cell">
+                  {t("Joined")}
+                </TableHead>
                 <TableHead className="w-12" />
               </TableRow>
             </TableHeader>
@@ -201,6 +208,7 @@ export function UsersPage() {
 }
 
 function UserRow({ user }: { user: UserListItem }) {
+  const t = useT();
   const { data: me } = useMe();
   const setStatus = useSetUserStatus();
   const deleteUser = useDeleteUser();
@@ -226,7 +234,7 @@ function UserRow({ user }: { user: UserListItem }) {
           {user.full_name}
           {isMe && (
             <span className="ml-2 text-xs font-normal text-muted-foreground">
-              (you)
+              {t("(you)")}
             </span>
           )}
         </div>
@@ -242,12 +250,12 @@ function UserRow({ user }: { user: UserListItem }) {
         {user.status ? (
           <Badge variant="outline" className="gap-1.5">
             <span className="size-1.5 rounded-full bg-emerald-500" />
-            Active
+            {t("Active")}
           </Badge>
         ) : (
           <Badge variant="outline" className="gap-1.5 text-muted-foreground">
             <span className="size-1.5 rounded-full bg-zinc-400" />
-            Inactive
+            {t("Inactive")}
           </Badge>
         )}
       </TableCell>
@@ -278,7 +286,7 @@ function UserRow({ user }: { user: UserListItem }) {
                 variant="destructive"
                 onSelect={() => setConfirmDelete(true)}
               >
-                Delete
+                {t("Delete")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -288,7 +296,7 @@ function UserRow({ user }: { user: UserListItem }) {
           onOpenChange={setConfirmDelete}
           title={`Delete ${user.full_name}?`}
           description="Their account, enrollments and progress are removed. Users with payments can only be deactivated."
-          confirmLabel="Delete user"
+          confirmLabel={t("Delete user")}
           pending={deleteUser.isPending}
           onConfirm={() =>
             deleteUser.mutate(user.id, {

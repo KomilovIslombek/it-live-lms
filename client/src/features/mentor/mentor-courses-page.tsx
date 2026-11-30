@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router";
 import { BookOpen, FileText, Layers, Users } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -6,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/app-shell";
 import { EmptyState, ErrorState } from "@/components/states";
 import { api } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 
 interface MentorCourse {
   id: number;
@@ -20,6 +22,7 @@ interface MentorCourse {
 }
 
 export function MentorCoursesPage() {
+  const t = useT();
   const courses = useQuery({
     queryKey: ["mentor", "courses"],
     queryFn: () =>
@@ -45,13 +48,18 @@ export function MentorCoursesPage() {
       ) : courses.data.length === 0 ? (
         <EmptyState
           icon={<BookOpen />}
-          title="No courses yet"
-          description="When an admin links you to a course, it shows up here."
+          title={t("No courses yet")}
+          description={t(
+            "When an admin links you to a course, it shows up here.",
+          )}
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {courses.data.map((course) => (
-            <Card key={course.id} className="gap-0 overflow-hidden py-0">
+            <Card
+              key={course.id}
+              className="relative gap-0 overflow-hidden py-0 transition-shadow hover:shadow-md"
+            >
               <div className="relative aspect-[16/8] bg-muted">
                 <img
                   src={course.banner}
@@ -60,12 +68,19 @@ export function MentorCoursesPage() {
                 />
                 {!course.status && (
                   <Badge variant="secondary" className="absolute top-3 left-3">
-                    Hidden
+                    {t("Hidden")}
                   </Badge>
                 )}
               </div>
               <div className="space-y-3 p-4">
-                <h3 className="font-semibold">{course.title}</h3>
+                <h3 className="font-semibold">
+                  <Link
+                    to={`/mentor/courses/${course.id}`}
+                    className="after:absolute after:inset-0 hover:text-primary"
+                  >
+                    {course.title}
+                  </Link>
+                </h3>
                 <div className="flex flex-wrap gap-1.5">
                   <Badge variant="outline">{course.category}</Badge>
                   <Badge variant="outline">{course.level}</Badge>

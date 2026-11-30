@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n";
 
 export function PaginationBar({
   page,
@@ -12,6 +13,7 @@ export function PaginationBar({
   total: number;
   onPageChange: (page: number) => void;
 }) {
+  const t = useT();
   const pages = Math.max(1, Math.ceil(total / limit));
   const from = total === 0 ? 0 : (page - 1) * limit + 1;
   const to = Math.min(page * limit, total);
@@ -28,7 +30,7 @@ export function PaginationBar({
           size="icon-sm"
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          aria-label="Previous page"
+          aria-label={t("Previous page")}
         >
           <ChevronLeft />
         </Button>
@@ -37,7 +39,7 @@ export function PaginationBar({
           size="icon-sm"
           onClick={() => onPageChange(page + 1)}
           disabled={page >= pages}
-          aria-label="Next page"
+          aria-label={t("Next page")}
         >
           <ChevronRight />
         </Button>

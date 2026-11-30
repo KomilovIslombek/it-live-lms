@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/empty";
 import { Spinner } from "@/components/ui/spinner";
 import { errorMessage } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 
 export function FullScreenLoader() {
   return (
@@ -29,6 +30,7 @@ export function ErrorState({
   onRetry?: () => void;
   title?: string;
 }) {
+  const t = useT();
   return (
     <Empty className="border border-dashed border-destructive/30 bg-destructive/5">
       <EmptyHeader>
@@ -38,13 +40,13 @@ export function ErrorState({
         >
           <AlertCircle />
         </EmptyMedia>
-        <EmptyTitle>{title}</EmptyTitle>
+        <EmptyTitle>{t(title)}</EmptyTitle>
         <EmptyDescription>{errorMessage(error)}</EmptyDescription>
       </EmptyHeader>
       {onRetry && (
         <EmptyContent>
           <Button variant="outline" size="sm" onClick={onRetry}>
-            <RotateCw /> Try again
+            <RotateCw /> {t("Try again")}
           </Button>
         </EmptyContent>
       )}

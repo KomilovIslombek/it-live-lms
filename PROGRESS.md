@@ -155,6 +155,24 @@ upgrades the Figma plan.
 | Landing: Landing, Courses, Course single page (12), About us, Auth (7), Tablet (5), Mobile (6)                                                                                        | Not built                                                                                                                                           |
 | Certificate                                                                                                                                                                           | Not built                                                                                                                                           |
 
+**Done 2026-11-30 (steps 1-5 below):** homework backend (`3d80dad`);
+content editor for admins and mentors (course tabs: sections, students
+with enrol/unenrol, mentors link/unlink, homework review, results; section
+→ lessons with video; lesson → materials / tasks / exams + questions
+editor); student lesson page (video, materials, tasks with upload and
+history, exams) and exam page; mentor review with score and feedback; app
+shell restyled to the Figma (dark sidebar, iTlive wordmark, "BOSHQARUV
+PANELI" pill, top bar with language select and profile), dashboard with the
+five Figma count cards; Uzbek UI by default with an English switch
+(`lib/i18n.ts`, `i18n-uz.ts`, ~250 strings). Checked in the browser on a
+scratch DB: admin created a material with a file, a task, an exam with
+questions; the student sent homework and passed the exam (100%); the
+mentor accepted it with 92/100 and feedback; English switch works. Not
+done from the Figma list: notifications/settings buttons (no backend, so
+not drawn), profile pages, payments, comments, Q&A, registration/OTP,
+certificates, per-role user pages, Excel export. Landing page: proposed as
+its own session (card "Animated landing page for IT Live LMS").
+
 **Order agreed with the request:** (1) homework submissions + grading
 (new table, migration 002, API, Postman); (2) admin/mentor content editor
 (sections → lessons → materials / tasks / exams + questions, video);

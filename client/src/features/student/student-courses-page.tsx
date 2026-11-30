@@ -7,8 +7,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/app-shell";
 import { EmptyState, ErrorState } from "@/components/states";
 import { useMyCourses } from "./student-api";
+import { useT } from "@/lib/i18n";
 
 export function StudentCoursesPage() {
+  const t = useT();
   const courses = useMyCourses();
 
   return (
@@ -28,8 +30,10 @@ export function StudentCoursesPage() {
       ) : courses.data.length === 0 ? (
         <EmptyState
           icon={<BookOpen />}
-          title="You're not enrolled yet"
-          description="Once the school enrolls you in a course, it shows up here."
+          title={t("You're not enrolled yet")}
+          description={t(
+            "Once the school enrolls you in a course, it shows up here.",
+          )}
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

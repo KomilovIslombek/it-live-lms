@@ -43,6 +43,7 @@ import {
   useSaveCourse,
   type Course,
 } from "./admin-api";
+import { useT } from "@/lib/i18n";
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const MAX_BANNER_MB = 500;
@@ -151,6 +152,7 @@ function CourseFormBody({
   course?: Course;
   onDone: () => void;
 }) {
+  const t = useT();
   const categories = useCategories();
   const levels = useLevels();
   const save = useSaveCourse();
@@ -217,7 +219,7 @@ function CourseFormBody({
               <AlertDescription>
                 A course needs a category and a level.{" "}
                 <Link to="/admin/catalog" className="font-medium underline">
-                  Add them first
+                  {t("Add them first")}
                 </Link>
                 .
               </AlertDescription>
@@ -225,7 +227,7 @@ function CourseFormBody({
           )}
 
           <Field data-invalid={!!errors.banner}>
-            <FieldLabel htmlFor="banner">Banner</FieldLabel>
+            <FieldLabel htmlFor="banner">{t("Banner")}</FieldLabel>
             <label
               htmlFor="banner"
               className="group relative flex aspect-[16/7] cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-dashed bg-muted/40 transition-colors hover:bg-muted"
@@ -238,13 +240,13 @@ function CourseFormBody({
                     className="absolute inset-0 size-full object-cover"
                   />
                   <span className="relative rounded-md bg-background/90 px-2.5 py-1 text-xs font-medium opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
-                    Change image
+                    {t("Change image")}
                   </span>
                 </>
               ) : (
                 <span className="flex flex-col items-center gap-1 text-sm text-muted-foreground">
                   <ImageUp className="size-5" />
-                  Click to upload an image
+                  {t("Click to upload an image")}
                 </span>
               )}
             </label>
@@ -265,12 +267,12 @@ function CourseFormBody({
                 />
               )}
             />
-            <FieldDescription>jpg, png, webp or gif.</FieldDescription>
+            <FieldDescription>{t("jpg, png, webp or gif.")}</FieldDescription>
             <FieldError errors={[errors.banner]} />
           </Field>
 
           <Field data-invalid={!!errors.title}>
-            <FieldLabel htmlFor="title">Title</FieldLabel>
+            <FieldLabel htmlFor="title">{t("Title")}</FieldLabel>
             <Input
               id="title"
               placeholder="Frontend with React"
@@ -281,7 +283,7 @@ function CourseFormBody({
           </Field>
 
           <Field data-invalid={!!errors.description}>
-            <FieldLabel htmlFor="description">Description</FieldLabel>
+            <FieldLabel htmlFor="description">{t("Description")}</FieldLabel>
             <Textarea
               id="description"
               rows={4}
@@ -293,7 +295,7 @@ function CourseFormBody({
 
           <div className="grid gap-4 sm:grid-cols-3">
             <Field data-invalid={!!errors.price}>
-              <FieldLabel htmlFor="price">Price, UZS</FieldLabel>
+              <FieldLabel htmlFor="price">{t("Price, UZS")}</FieldLabel>
               <Input
                 id="price"
                 inputMode="decimal"
@@ -304,7 +306,7 @@ function CourseFormBody({
               <FieldError errors={[errors.price]} />
             </Field>
             <Field data-invalid={!!errors.category_id}>
-              <FieldLabel htmlFor="category">Category</FieldLabel>
+              <FieldLabel htmlFor="category">{t("Category")}</FieldLabel>
               <Controller
                 control={form.control}
                 name="category_id"
@@ -341,7 +343,7 @@ function CourseFormBody({
               <FieldError errors={[errors.category_id]} />
             </Field>
             <Field data-invalid={!!errors.level_id}>
-              <FieldLabel htmlFor="level">Level</FieldLabel>
+              <FieldLabel htmlFor="level">{t("Level")}</FieldLabel>
               <Controller
                 control={form.control}
                 name="level_id"
@@ -387,7 +389,7 @@ function CourseFormBody({
               )}
             />
             <FieldLabel htmlFor="status" className="font-normal">
-              Published: enrolled students can open it
+              {t("Published: enrolled students can open it")}
             </FieldLabel>
           </Field>
         </FieldGroup>
@@ -395,7 +397,7 @@ function CourseFormBody({
 
       <DialogFooter>
         <Button variant="outline" onClick={onDone}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button type="submit" form="course-form" disabled={save.isPending}>
           {save.isPending && <Spinner />}

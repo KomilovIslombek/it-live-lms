@@ -1,9 +1,9 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  BadgeCheck,
   BookOpen,
-  ChevronsUpDown,
-  GraduationCap,
-  LayoutDashboard,
+  ChevronDown,
+  LayoutGrid,
   Library,
   LogOut,
   Tags,
@@ -14,10 +14,8 @@ import { toast } from "sonner";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
@@ -34,10 +32,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Separator } from "@/components/ui/separator";
 import { errorMessage } from "@/lib/api";
 import { initials } from "@/lib/format";
+import { languages, useI18n, useT, type Language } from "@/lib/i18n";
 import { useLogout, useMe, type Role } from "@/features/auth/auth-api";
 
 interface NavItem {
@@ -49,13 +54,13 @@ interface NavItem {
 
 const navByRole: Record<Role, NavItem[]> = {
   admin: [
-    { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
+    { to: "/admin", label: "Dashboard", icon: LayoutGrid, end: true },
     { to: "/admin/users", label: "Users", icon: Users },
     { to: "/admin/courses", label: "Courses", icon: BookOpen },
     { to: "/admin/catalog", label: "Categories & levels", icon: Tags },
   ],
-  mentor: [{ to: "/mentor", label: "My courses", icon: BookOpen, end: true }],
-  student: [{ to: "/student", label: "My courses", icon: Library, end: true }],
+  mentor: [{ to: "/mentor", label: "My courses", icon: BookOpen }],
+  student: [{ to: "/student", label: "My courses", icon: Library }],
   assistant: [],
 };
 
@@ -66,21 +71,63 @@ const panelName: Record<Role, string> = {
   assistant: "Assistant",
 };
 
+const roleName: Record<Role, string> = {
+  admin: "Administrator",
+  mentor: "Mentor",
+  student: "Student",
+  assistant: "Assistant",
+};
+
+export function Logo() {
+  return (
+    <span className="text-[28px] leading-none font-bold tracking-tight">
+      <span className="text-[#3b82f6]">iT</span>
+      <span className="font-medium text-white">live</span>
+      <span className="ml-0.5 inline-block size-1.5 -translate-y-4 rounded-[1px] bg-[#3b82f6]" />
+    </span>
+  );
+}
+
 function NavItemLink({ item }: { item: NavItem }) {
+  const t = useT();
   const match = useMatch({ path: item.to, end: item.end ?? false });
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton asChild isActive={!!match} tooltip={item.label}>
+      <SidebarMenuButton
+        asChild
+        isActive={!!match}
+        tooltip={t(item.label)}
+        className="h-11 gap-3 px-3 text-[15px] data-[active=true]:bg-[#3b82f6] data-[active=true]:text-white"
+      >
         <NavLink to={item.to} end={item.end}>
           <item.icon />
-          <span>{item.label}</span>
+          <span>{t(item.label)}</span>
         </NavLink>
       </SidebarMenuButton>
     </SidebarMenuItem>
   );
 }
 
+export function LanguageSelect() {
+  const { language, setLanguage } = useI18n();
+  return (
+    <Select value={language} onValueChange={(v) => setLanguage(v as Language)}>
+      <SelectTrigger className="h-10 w-36 bg-card" aria-label="Language">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {languages.map((l) => (
+          <SelectItem key={l.value} value={l.value}>
+            {l.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
 export function AppShell() {
+  const t = useT();
   const { data: user } = useMe();
   const logout = useLogout();
   const navigate = useNavigate();
@@ -95,30 +142,19 @@ export function AppShell() {
 
   return (
     <SidebarProvider>
-      <Sidebar collapsible="icon">
-        <SidebarHeader>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton size="lg" className="pointer-events-none">
-                <span className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                  <GraduationCap className="size-4" />
-                </span>
-                <span className="grid flex-1 text-left leading-tight">
-                  <span className="truncate font-semibold">IT Live LMS</span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    {panelName[user.role]}
-                  </span>
-                </span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
+      <Sidebar collapsible="icon" className="border-none">
+        <SidebarHeader className="gap-6 px-4 pt-5 pb-2">
+          <div className="flex h-9 items-center group-data-[collapsible=icon]:hidden">
+            <Logo />
+          </div>
+          <span className="w-fit rounded-md bg-white/10 px-2.5 py-1.5 text-xs font-semibold tracking-wide text-white uppercase group-data-[collapsible=icon]:hidden">
+            {t(panelName[user.role])}
+          </span>
         </SidebarHeader>
-
         <SidebarContent>
           <SidebarGroup>
-            <SidebarGroupLabel>Menu</SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>
+              <SidebarMenu className="gap-1.5">
                 {navByRole[user.role].map((item) => (
                   <NavItemLink key={item.to} item={item} />
                 ))}
@@ -126,59 +162,58 @@ export function AppShell() {
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
-
-        <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <SidebarMenuButton size="lg">
-                    <Avatar className="size-8 rounded-lg">
-                      <AvatarFallback className="rounded-lg">
-                        {initials(user.full_name)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="grid flex-1 text-left text-sm leading-tight">
-                      <span className="truncate font-medium">
-                        {user.full_name}
-                      </span>
-                      <span className="truncate text-xs text-muted-foreground capitalize">
-                        {user.role}
-                      </span>
-                    </span>
-                    <ChevronsUpDown className="ml-auto size-4" />
-                  </SidebarMenuButton>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent side="top" align="start" className="w-56">
-                  <DropdownMenuLabel className="font-normal">
-                    <div className="text-sm font-medium">{user.full_name}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {user.phone}
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onSelect={onLogout}
-                    disabled={logout.isPending}
-                  >
-                    <LogOut /> Log out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
       </Sidebar>
 
-      <SidebarInset>
-        <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur">
-          <SidebarTrigger className="-ml-1" />
-          <Separator orientation="vertical" className="mr-2 h-4!" />
-          <span className="text-sm text-muted-foreground">
-            {panelName[user.role]}
+      <SidebarInset className="bg-background">
+        <header className="sticky top-0 z-10 flex h-[72px] items-center gap-3 bg-background/85 px-4 backdrop-blur md:px-6">
+          <SidebarTrigger className="size-10 rounded-lg bg-card shadow-xs" />
+          <span className="flex items-center gap-2 text-lg font-semibold">
+            <BadgeCheck className="size-5" />
+            {t(roleName[user.role])}
           </span>
+          <div className="ml-auto flex items-center gap-3">
+            <div className="hidden sm:block">
+              <LanguageSelect />
+            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex h-10 items-center gap-2.5 rounded-lg bg-card px-2 pr-3 shadow-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+                <Avatar className="size-7">
+                  <AvatarFallback className="text-xs">
+                    {initials(user.full_name)}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="hidden text-left leading-tight md:block">
+                  <span className="block max-w-40 truncate text-sm font-semibold">
+                    {user.full_name}
+                  </span>
+                  <span className="block text-xs text-muted-foreground">
+                    {t(roleName[user.role])}
+                  </span>
+                </span>
+                <ChevronDown className="size-4 text-muted-foreground" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel className="font-normal">
+                  <div className="text-sm font-medium">{user.full_name}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {user.phone}
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <div className="p-1 sm:hidden">
+                  <LanguageSelect />
+                </div>
+                <DropdownMenuItem
+                  onSelect={onLogout}
+                  disabled={logout.isPending}
+                >
+                  <LogOut /> {t("Log out")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </header>
-        <div className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-8">
+        <div className="mx-auto w-full max-w-[1600px] flex-1 px-4 pt-2 pb-10 md:px-6">
           <Outlet />
         </div>
       </SidebarInset>
@@ -195,12 +230,13 @@ export function PageHeader({
   description?: string;
   actions?: React.ReactNode;
 }) {
+  const t = useT();
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{t(title)}</h1>
         {description && (
-          <p className="text-sm text-muted-foreground">{description}</p>
+          <p className="text-sm text-muted-foreground">{t(description)}</p>
         )}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}

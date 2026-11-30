@@ -1,5 +1,4 @@
-import type { LucideIcon } from "lucide-react";
-import { BookOpen, GraduationCap, Tags, UserCheck, Users } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { Link } from "react-router";
 import {
   Card,
@@ -12,100 +11,69 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PageHeader } from "@/components/app-shell";
+import { ContentHeader } from "@/features/content/content-ui";
 import { EmptyState, ErrorState } from "@/components/states";
-import { formatDate, formatPrice, plural } from "@/lib/format";
+import { formatDate, formatPrice } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 import { useCourses, useStats, useUsers } from "./admin-api";
 import { RoleBadge } from "./role-badge";
 
-const roleOrder = ["student", "mentor", "assistant", "admin"];
-
 export function DashboardPage() {
+  const t = useT();
   const stats = useStats();
+
+  const cards = stats.data
+    ? [
+        {
+          value: stats.data.users.by_role.admin ?? 0,
+          label: t("Total administrators"),
+        },
+        {
+          value: stats.data.users.by_role.mentor ?? 0,
+          label: t("Total mentors"),
+        },
+        {
+          value: stats.data.users.by_role.assistant ?? 0,
+          label: t("Total assistants"),
+        },
+        {
+          value: stats.data.users.by_role.student ?? 0,
+          label: t("Total students"),
+        },
+        { value: stats.data.courses.total, label: t("Total courses") },
+      ]
+    : [];
 
   return (
     <>
-      <PageHeader
-        title="Dashboard"
-        description="What's happening in the school right now."
+      <ContentHeader
+        title={t("Dashboard")}
+        crumbs={[{ label: t("Control panel") }]}
       />
 
       {stats.isError ? (
         <ErrorState error={stats.error} onRetry={() => stats.refetch()} />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {stats.isPending ? (
-            Array.from({ length: 4 }, (_, i) => (
-              <Skeleton key={i} className="h-32 rounded-xl" />
-            ))
-          ) : (
-            <>
-              <StatCard
-                icon={Users}
-                label="Users"
-                value={stats.data.users.total}
-                hint={`${stats.data.users.active} active`}
-              />
-              <StatCard
-                icon={BookOpen}
-                label="Courses"
-                value={stats.data.courses.total}
-                hint={`${stats.data.courses.active} published`}
-              />
-              <StatCard
-                icon={UserCheck}
-                label="Enrollments"
-                value={stats.data.enrollments}
-                hint="Students in courses"
-              />
-              <StatCard
-                icon={Tags}
-                label="Categories"
-                value={stats.data.categories}
-                hint="Course topics"
-              />
-            </>
-          )}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {stats.isPending
+            ? Array.from({ length: 5 }, (_, i) => (
+                <Skeleton key={i} className="h-[94px] rounded-xl" />
+              ))
+            : cards.map((card) => (
+                <div
+                  key={card.label}
+                  className="rounded-xl bg-card px-5 py-5 shadow-xs ring-1 ring-black/5"
+                >
+                  <div className="text-2xl font-semibold tabular-nums">
+                    {card.value.toLocaleString("en-US")}
+                  </div>
+                  <div className="mt-1.5 text-[15px]">{card.label}</div>
+                </div>
+              ))}
         </div>
       )}
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle>Users by role</CardTitle>
-            <CardDescription>Everyone with an account</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {stats.isPending
-              ? Array.from({ length: 4 }, (_, i) => (
-                  <Skeleton key={i} className="h-8" />
-                ))
-              : stats.isSuccess &&
-                roleOrder.map((role) => {
-                  const count = stats.data.users.by_role[role] ?? 0;
-                  const share = stats.data.users.total
-                    ? (count / stats.data.users.total) * 100
-                    : 0;
-                  return (
-                    <div key={role} className="space-y-1.5">
-                      <div className="flex justify-between text-sm">
-                        <span className="capitalize">{role}s</span>
-                        <span className="font-medium tabular-nums">
-                          {count}
-                        </span>
-                      </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-muted">
-                        <div
-                          className="h-full rounded-full bg-primary transition-[width] duration-500"
-                          style={{ width: `${share}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-          </CardContent>
-        </Card>
-
+      <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <RecentUsers />
         <RecentCourses />
       </div>
@@ -113,48 +81,18 @@ export function DashboardPage() {
   );
 }
 
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-  hint,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: number;
-  hint: string;
-}) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardDescription>{label}</CardDescription>
-        <CardTitle className="text-3xl font-semibold tabular-nums">
-          {value.toLocaleString("en-US")}
-        </CardTitle>
-        <CardAction>
-          <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <Icon className="size-4" />
-          </span>
-        </CardAction>
-      </CardHeader>
-      <CardContent className="text-sm text-muted-foreground">
-        {hint}
-      </CardContent>
-    </Card>
-  );
-}
-
 function RecentUsers() {
+  const t = useT();
   const users = useUsers({ page: 1, limit: 5 });
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Newest users</CardTitle>
-        <CardDescription>The last accounts created</CardDescription>
+        <CardTitle>{t("Newest users")}</CardTitle>
+        <CardDescription>{t("The last accounts created")}</CardDescription>
         <CardAction>
           <Button variant="ghost" size="sm" asChild>
-            <Link to="/admin/users">View all</Link>
+            <Link to="/admin/users">{t("View all")}</Link>
           </Button>
         </CardAction>
       </CardHeader>
@@ -189,16 +127,17 @@ function RecentUsers() {
 }
 
 function RecentCourses() {
+  const t = useT();
   const courses = useCourses({ page: 1, limit: 5 });
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Newest courses</CardTitle>
-        <CardDescription>The last courses added</CardDescription>
+        <CardTitle>{t("Newest courses")}</CardTitle>
+        <CardDescription>{t("The last courses added")}</CardDescription>
         <CardAction>
           <Button variant="ghost" size="sm" asChild>
-            <Link to="/admin/courses">View all</Link>
+            <Link to="/admin/courses">{t("View all")}</Link>
           </Button>
         </CardAction>
       </CardHeader>
@@ -210,33 +149,40 @@ function RecentCourses() {
         ) : courses.data.courses.length === 0 ? (
           <EmptyState
             icon={<GraduationCap />}
-            title="No courses yet"
-            description="Courses you create show up here."
+            title={t("No courses yet")}
+            description={t("Courses you create show up here.")}
             action={
               <Button size="sm" asChild>
-                <Link to="/admin/courses">Create a course</Link>
+                <Link to="/admin/courses">{t("Create a course")}</Link>
               </Button>
             }
           />
         ) : (
           <ul className="divide-y">
             {courses.data.courses.map((course) => (
-              <li key={course.id} className="flex items-center gap-3 py-2.5">
-                <img
-                  src={course.banner}
-                  alt=""
-                  className="size-10 shrink-0 rounded-md bg-muted object-cover"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-medium">
-                    {course.title}
+              <li key={course.id}>
+                <Link
+                  to={`/admin/courses/${course.id}`}
+                  className="flex items-center gap-3 py-2.5 hover:text-primary"
+                >
+                  <img
+                    src={course.banner}
+                    alt=""
+                    className="size-10 shrink-0 rounded-md bg-muted object-cover"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-medium">
+                      {course.title}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {t("{n} students", { n: course.students_count })} ·{" "}
+                      {formatPrice(course.price)}
+                    </div>
                   </div>
-                  <div className="text-xs text-muted-foreground">
-                    {plural(course.students_count, "student")} ·{" "}
-                    {formatPrice(course.price)}
-                  </div>
-                </div>
-                {!course.status && <Badge variant="outline">Hidden</Badge>}
+                  {!course.status && (
+                    <Badge variant="outline">{t("Hidden")}</Badge>
+                  )}
+                </Link>
               </li>
             ))}
           </ul>

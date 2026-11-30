@@ -15,8 +15,10 @@ import { EmptyState, ErrorState } from "@/components/states";
 import { errorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useMyCourse, useToggleLesson, type MyLesson } from "./student-api";
+import { useT } from "@/lib/i18n";
 
 export function StudentCoursePage() {
+  const t = useT();
   const courseId = Number(useParams().courseId);
   const course = useMyCourse(courseId);
 
@@ -24,7 +26,7 @@ export function StudentCoursePage() {
     <>
       <Button variant="ghost" size="sm" className="-ml-2 mb-4" asChild>
         <Link to="/student">
-          <ArrowLeft /> My courses
+          <ArrowLeft /> {t("My courses")}
         </Link>
       </Button>
 
@@ -57,8 +59,10 @@ export function StudentCoursePage() {
             {course.data.sections.length === 0 ? (
               <EmptyState
                 icon={<ListTree />}
-                title="No lessons yet"
-                description="Your mentor hasn't added lessons to this course yet."
+                title={t("No lessons yet")}
+                description={t(
+                  "Your mentor hasn't added lessons to this course yet.",
+                )}
               />
             ) : (
               course.data.sections.map((section, index) => (
@@ -70,7 +74,7 @@ export function StudentCoursePage() {
                   <CardContent>
                     {section.lessons.length === 0 ? (
                       <p className="text-sm text-muted-foreground">
-                        No lessons in this section yet.
+                        {t("No lessons in this section yet.")}
                       </p>
                     ) : (
                       <ul className="divide-y rounded-lg border">
@@ -91,7 +95,7 @@ export function StudentCoursePage() {
 
           <Card className="h-fit lg:sticky lg:top-20">
             <CardHeader>
-              <CardTitle>Your progress</CardTitle>
+              <CardTitle>{t("Your progress")}</CardTitle>
               <CardDescription>
                 {course.data.lessons_done} of {course.data.lessons_total}{" "}
                 lessons done
@@ -132,14 +136,15 @@ function LessonRow({
       ) : (
         <Circle className="size-4 shrink-0 text-muted-foreground" />
       )}
-      <span
+      <Link
+        to={`/student/lessons/${lesson.id}`}
         className={cn(
-          "flex-1 text-sm",
-          lesson.completed && "text-muted-foreground line-through",
+          "flex-1 text-sm hover:text-primary",
+          lesson.completed && "text-muted-foreground",
         )}
       >
         {lesson.title}
-      </span>
+      </Link>
       <Button
         variant={lesson.completed ? "ghost" : "outline"}
         size="sm"

@@ -22,6 +22,7 @@ import {
   useDeleteCatalogItem,
   useLevels,
 } from "./admin-api";
+import { useT } from "@/lib/i18n";
 
 interface CatalogItem {
   id: number;
@@ -31,6 +32,7 @@ interface CatalogItem {
 }
 
 export function CatalogPage() {
+  const t = useT();
   const categories = useCategories();
   const levels = useLevels();
 
@@ -43,16 +45,16 @@ export function CatalogPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <CatalogCard
           kind="categories"
-          title="Categories"
-          description="Topics such as Frontend, Backend or Design."
+          title={t("Categories")}
+          description={t("Topics such as Frontend, Backend or Design.")}
           placeholder="e.g. Frontend"
           icon={<Tags />}
           query={categories}
         />
         <CatalogCard
           kind="levels"
-          title="Levels"
-          description="How hard a course is, such as Beginner or Advanced."
+          title={t("Levels")}
+          description={t("How hard a course is, such as Beginner or Advanced.")}
           placeholder="e.g. Beginner"
           icon={<Layers />}
           query={levels}
@@ -77,6 +79,7 @@ function CatalogCard({
   icon: React.ReactNode;
   query: ReturnType<typeof useCategories> | ReturnType<typeof useLevels>;
 }) {
+  const t = useT();
   const create = useCreateCatalogItem(kind);
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -116,7 +119,7 @@ function CatalogCard({
             />
             <Button type="submit" disabled={create.isPending}>
               {create.isPending && <Spinner />}
-              Add
+              {t("Add")}
             </Button>
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
@@ -134,7 +137,7 @@ function CatalogCard({
           <EmptyState
             icon={icon}
             title={`No ${kind} yet`}
-            description="Add one above to start creating courses."
+            description={t("Add one above to start creating courses.")}
           />
         ) : (
           <ul className="divide-y rounded-lg border">
@@ -155,6 +158,7 @@ function CatalogRow({
   kind: "categories" | "levels";
   item: CatalogItem;
 }) {
+  const t = useT();
   const remove = useDeleteCatalogItem(kind);
   const [confirm, setConfirm] = useState(false);
   const inUse = item.courses_count > 0;
@@ -182,8 +186,8 @@ function CatalogRow({
         open={confirm}
         onOpenChange={setConfirm}
         title={`Delete “${item.title}”?`}
-        description="No course uses it, so nothing else changes."
-        confirmLabel="Delete"
+        description={t("No course uses it, so nothing else changes.")}
+        confirmLabel={t("Delete")}
         pending={remove.isPending}
         onConfirm={() =>
           remove.mutate(item.id, {

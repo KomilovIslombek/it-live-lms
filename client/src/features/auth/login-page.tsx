@@ -24,6 +24,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { FullScreenLoader } from "@/components/states";
 import { ApiError, errorMessage } from "@/lib/api";
 import { homePathByRole, useLogin, useMe } from "./auth-api";
+import { useT } from "@/lib/i18n";
 
 const loginSchema = z.object({
   phone: z
@@ -44,6 +45,7 @@ const highlights = [
 ];
 
 export function LoginPage() {
+  const t = useT();
   const navigate = useNavigate();
   const location = useLocation();
   const me = useMe();
@@ -91,7 +93,7 @@ export function LoginPage() {
         </div>
         <div className="relative max-w-md space-y-8">
           <h1 className="text-4xl leading-tight font-semibold tracking-tight">
-            One place to run an online IT school.
+            {t("One place to run an online IT school.")}
           </h1>
           <ul className="space-y-4">
             {highlights.map(({ icon: Icon, text }) => (
@@ -118,9 +120,11 @@ export function LoginPage() {
               </span>
               IT Live LMS
             </div>
-            <h2 className="text-2xl font-semibold tracking-tight">Sign in</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">
+              {t("Sign in")}
+            </h2>
             <p className="text-sm text-muted-foreground">
-              Use the phone number and password your school gave you.
+              {t("Use the phone number and password your school gave you.")}
             </p>
           </div>
 
@@ -133,7 +137,7 @@ export function LoginPage() {
               )}
 
               <Field data-invalid={!!form.formState.errors.phone}>
-                <FieldLabel htmlFor="phone">Phone number</FieldLabel>
+                <FieldLabel htmlFor="phone">{t("Phone number")}</FieldLabel>
                 <Input
                   id="phone"
                   type="tel"
@@ -147,7 +151,7 @@ export function LoginPage() {
               </Field>
 
               <Field data-invalid={!!form.formState.errors.password}>
-                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <FieldLabel htmlFor="password">{t("Password")}</FieldLabel>
                 <div className="relative">
                   <Input
                     id="password"
@@ -175,7 +179,7 @@ export function LoginPage() {
 
               <Button type="submit" size="lg" disabled={login.isPending}>
                 {login.isPending && <Spinner />}
-                Sign in
+                {t("Sign in")}
               </Button>
             </FieldGroup>
           </form>

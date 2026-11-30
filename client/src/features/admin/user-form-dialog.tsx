@@ -30,6 +30,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { applyServerErrors } from "@/lib/form-errors";
 import { useCreateUser } from "./admin-api";
+import { useT } from "@/lib/i18n";
 
 const userSchema = z.object({
   full_name: z.string().trim().min(1, "Enter the full name").max(255),
@@ -66,6 +67,7 @@ export function UserFormDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useT();
   const createUser = useCreateUser();
   const form = useForm({
     resolver: zodResolver(userSchema),
@@ -91,9 +93,9 @@ export function UserFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Add user</DialogTitle>
+          <DialogTitle>{t("Add user")}</DialogTitle>
           <DialogDescription>
-            They sign in with this phone number and password.
+            {t("They sign in with this phone number and password.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -107,7 +109,7 @@ export function UserFormDialog({
               </Alert>
             )}
             <Field data-invalid={!!errors.full_name}>
-              <FieldLabel htmlFor="full_name">Full name</FieldLabel>
+              <FieldLabel htmlFor="full_name">{t("Full name")}</FieldLabel>
               <Input
                 id="full_name"
                 aria-invalid={!!errors.full_name}
@@ -117,7 +119,7 @@ export function UserFormDialog({
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field data-invalid={!!errors.phone}>
-                <FieldLabel htmlFor="new-phone">Phone</FieldLabel>
+                <FieldLabel htmlFor="new-phone">{t("Phone")}</FieldLabel>
                 <Input
                   id="new-phone"
                   type="tel"
@@ -127,7 +129,7 @@ export function UserFormDialog({
                 <FieldError errors={[errors.phone]} />
               </Field>
               <Field data-invalid={!!errors.role}>
-                <FieldLabel htmlFor="role">Role</FieldLabel>
+                <FieldLabel htmlFor="role">{t("Role")}</FieldLabel>
                 <Controller
                   control={form.control}
                   name="role"
@@ -137,10 +139,12 @@ export function UserFormDialog({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="student">Student</SelectItem>
-                        <SelectItem value="mentor">Mentor</SelectItem>
-                        <SelectItem value="assistant">Assistant</SelectItem>
-                        <SelectItem value="admin">Admin</SelectItem>
+                        <SelectItem value="student">{t("Student")}</SelectItem>
+                        <SelectItem value="mentor">{t("Mentor")}</SelectItem>
+                        <SelectItem value="assistant">
+                          {t("Assistant")}
+                        </SelectItem>
+                        <SelectItem value="admin">{t("Admin")}</SelectItem>
                       </SelectContent>
                     </Select>
                   )}
@@ -149,7 +153,7 @@ export function UserFormDialog({
               </Field>
             </div>
             <Field data-invalid={!!errors.password}>
-              <FieldLabel htmlFor="new-password">Password</FieldLabel>
+              <FieldLabel htmlFor="new-password">{t("Password")}</FieldLabel>
               <Input
                 id="new-password"
                 type="password"
@@ -161,7 +165,8 @@ export function UserFormDialog({
             </Field>
             <Field data-invalid={!!errors.email}>
               <FieldLabel htmlFor="email">
-                Email <span className="text-muted-foreground">(optional)</span>
+                {t("Email")}{" "}
+                <span className="text-muted-foreground">{t("(optional)")}</span>
               </FieldLabel>
               <Input
                 id="email"
@@ -176,7 +181,7 @@ export function UserFormDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button
             type="submit"
@@ -184,7 +189,7 @@ export function UserFormDialog({
             disabled={createUser.isPending}
           >
             {createUser.isPending && <Spinner />}
-            Add user
+            {t("Add user")}
           </Button>
         </DialogFooter>
       </DialogContent>

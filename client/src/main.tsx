@@ -11,6 +11,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ApiError } from "@/lib/api";
 import { meQueryKey } from "@/features/auth/auth-api";
+import { I18nProvider } from "@/components/i18n-provider";
 import { router } from "./router";
 import "./index.css";
 
@@ -40,10 +41,12 @@ const queryClient: QueryClient = new QueryClient({
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <RouterProvider router={router} />
-        <Toaster position="top-right" richColors />
-      </TooltipProvider>
+      <I18nProvider>
+        <TooltipProvider>
+          <RouterProvider router={router} />
+          <Toaster position="top-right" richColors />
+        </TooltipProvider>
+      </I18nProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

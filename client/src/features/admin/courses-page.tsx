@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import {
   BookOpen,
   MoreHorizontal,
@@ -42,10 +43,12 @@ import {
   type CourseListItem,
 } from "./admin-api";
 import { CourseFormDialog } from "./course-form-dialog";
+import { useT } from "@/lib/i18n";
 
 const LIMIT = 9;
 
 export function CoursesPage() {
+  const t = useT();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [categoryId, setCategoryId] = useState<number | undefined>();
@@ -76,7 +79,7 @@ export function CoursesPage() {
         description="Everything the school teaches."
         actions={
           <Button onClick={openCreate}>
-            <Plus /> New course
+            <Plus /> {t("New course")}
           </Button>
         }
       />
@@ -90,9 +93,9 @@ export function CoursesPage() {
               setSearch(event.target.value);
               setPage(1);
             }}
-            placeholder="Search by title"
+            placeholder={t("Search by title")}
             className="pl-8"
-            aria-label="Search courses"
+            aria-label={t("Search courses")}
           />
         </div>
         <Select
@@ -104,12 +107,12 @@ export function CoursesPage() {
         >
           <SelectTrigger
             className="w-full sm:w-48"
-            aria-label="Filter by category"
+            aria-label={t("Filter by category")}
           >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All categories</SelectItem>
+            <SelectItem value="all">{t("All categories")}</SelectItem>
             {categories.data?.map((category) => (
               <SelectItem key={category.id} value={String(category.id)}>
                 {category.title}
@@ -126,12 +129,12 @@ export function CoursesPage() {
         >
           <SelectTrigger
             className="w-full sm:w-40"
-            aria-label="Filter by level"
+            aria-label={t("Filter by level")}
           >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All levels</SelectItem>
+            <SelectItem value="all">{t("All levels")}</SelectItem>
             {levels.data?.map((level) => (
               <SelectItem key={level.id} value={String(level.id)}>
                 {level.title}
@@ -153,8 +156,8 @@ export function CoursesPage() {
         filtered ? (
           <EmptyState
             icon={<Search />}
-            title="No courses match"
-            description="Try another title, category or level."
+            title={t("No courses match")}
+            description={t("Try another title, category or level.")}
             action={
               <Button
                 variant="outline"
@@ -166,18 +169,20 @@ export function CoursesPage() {
                   setPage(1);
                 }}
               >
-                Clear filters
+                {t("Clear filters")}
               </Button>
             }
           />
         ) : (
           <EmptyState
             icon={<BookOpen />}
-            title="No courses yet"
-            description="Create the first course with a banner, price, category and level."
+            title={t("No courses yet")}
+            description={t(
+              "Create the first course with a banner, price, category and level.",
+            )}
             action={
               <Button size="sm" onClick={openCreate}>
-                <Plus /> New course
+                <Plus /> {t("New course")}
               </Button>
             }
           />
@@ -222,11 +227,12 @@ function CourseCard({
   course: CourseListItem;
   onEdit: () => void;
 }) {
+  const t = useT();
   const deleteCourse = useDeleteCourse();
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   return (
-    <Card className="gap-0 overflow-hidden py-0">
+    <Card className="relative gap-0 overflow-hidden py-0 transition-shadow hover:shadow-md">
       <div className="relative aspect-[16/8] bg-muted">
         <img
           src={course.banner}
@@ -236,19 +242,26 @@ function CourseCard({
         />
         {!course.status && (
           <Badge variant="secondary" className="absolute top-3 left-3">
-            Hidden
+            {t("Hidden")}
           </Badge>
         )}
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="leading-snug font-semibold">{course.title}</h3>
+          <h3 className="leading-snug font-semibold">
+            <Link
+              to={`/admin/courses/${course.id}`}
+              className="after:absolute after:inset-0 hover:text-primary"
+            >
+              {course.title}
+            </Link>
+          </h3>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="-mt-1 -mr-2 shrink-0"
+                className="relative z-10 -mt-1 -mr-2 shrink-0"
                 aria-label={`Actions for ${course.title}`}
               >
                 <MoreHorizontal />
@@ -256,14 +269,14 @@ function CourseCard({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onSelect={onEdit}>
-                <Pencil /> Edit
+                <Pencil /> {t("Edit")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 variant="destructive"
                 onSelect={() => setConfirmDelete(true)}
               >
-                Delete
+                {t("Delete")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -287,7 +300,7 @@ function CourseCard({
         onOpenChange={setConfirmDelete}
         title={`Delete “${course.title}”?`}
         description="Its sections, lessons, materials and exams are deleted too. Courses with payments can only be hidden."
-        confirmLabel="Delete course"
+        confirmLabel={t("Delete course")}
         pending={deleteCourse.isPending}
         onConfirm={() =>
           deleteCourse.mutate(course.id, {

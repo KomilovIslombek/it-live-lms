@@ -193,17 +193,25 @@ local test database.
 
 ## The client
 
-| Page                   | Role     | What it does                                                                                                                                 |
-| ---------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/login`               | everyone | Phone + password, field errors, wrong-password and server-down messages                                                                      |
-| `/admin`               | admin    | Stats cards and users by role from `GET /admin/stats`, newest users and courses                                                              |
-| `/admin/users`         | admin    | Table with search (name or phone), role filter and pagination; add a user; activate/deactivate; delete with confirmation                     |
-| `/admin/courses`       | admin    | Course cards with search, category and level filters, pagination; create and edit with a banner upload (form-data); delete with confirmation |
-| `/admin/catalog`       | admin    | Add and delete categories and levels (a course needs both)                                                                                   |
-| `/mentor`              | mentor   | My courses with section, lesson and student counts                                                                                           |
-| `/student`             | student  | My courses with progress bars                                                                                                                |
-| `/student/courses/:id` | student  | Sections and lessons; mark a lesson as done or undo it, progress updates                                                                     |
+| Page                                        | Role          | What it does                                                                                                                                                                   |
+| ------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/login`                                    | everyone      | Phone + password, field errors, wrong-password and server-down messages                                                                                                        |
+| `/admin`                                    | admin         | Five count cards as in the Figma (administrators, mentors, assistants, students, courses), newest users and courses                                                            |
+| `/admin/users`                              | admin         | Table with search (name or phone), role filter and pagination; add a user; activate/deactivate; delete with confirmation                                                       |
+| `/admin/courses`                            | admin         | Course cards with search, category and level filters, pagination; create and edit with a banner upload (form-data); delete with confirmation                                   |
+| `/admin/catalog`                            | admin         | Add and delete categories and levels (a course needs both)                                                                                                                     |
+| `/admin/courses/:id`, `/mentor/courses/:id` | admin, mentor | Tabs: sections (add, edit, order, delete), students with progress (admin enrolls and unenrolls), mentors (admin links and unlinks), homework to review, exam results           |
+| `…/sections/:id`                            | admin, mentor | Lessons of a section with video upload                                                                                                                                         |
+| `…/lessons/:id`                             | admin, mentor | The lesson video and the Figma tabs Materiallar / Vazifalar / Imtihonlar: materials and tasks with files, exams with a questions editor (four answers, the correct one marked) |
+| `/mentor`                                   | mentor        | My courses with section, lesson and student counts; each opens the course page above                                                                                           |
+| `/student`                                  | student       | My courses with progress bars                                                                                                                                                  |
+| `/student/courses/:id`                      | student       | Sections and lessons; mark a lesson as done or undo it, progress updates                                                                                                       |
+| `/student/lessons/:id`                      | student       | Video, materials to download, tasks with homework upload (text and files, history, status, score and mentor feedback), exams; the course lessons on the side                   |
+| `/student/exams/:id`                        | student       | Answer the questions, finish, see the score the server counted; try again                                                                                                      |
 
+- **Language.** The interface follows the Figma in Uzbek (Latin), with an
+  English switch in the top bar (`src/lib/i18n.ts`, dictionary in
+  `src/lib/i18n-uz.ts`, kept in `localStorage`).
 - **Who may open what.** `RequireRole` asks `GET /auth/me` who is logged in.
   Logged out → `/login` (and back to the page after signing in); wrong
   role → that role's own home. The server still checks every request;
@@ -403,9 +411,15 @@ changes from `docs/database/migrations/` (each file says how to run it):
 - [x] React client: login with a role guard, admin dashboard (stats,
       users, courses, categories and levels), mentor courses, student
       courses with lesson progress
-- [ ] Client screens for course content (sections, lessons, materials,
-      exams), linking mentors and enrolling students, editing users
-- [ ] Grading homework (needs a submissions table), deploy
+- [x] Course content editor for admins and mentors (sections, lessons with
+      video, materials, tasks, exams and questions), enrolling students and
+      linking mentors
+- [x] Homework: students send answers and files, mentors accept or return
+      them with a score and feedback; students take exams in the browser
+- [x] Figma look for the app shell (dark sidebar, top bar), Uzbek with an
+      English switch
+- [x] Deploy on Render
+- [ ] Editing users, profile pages, registration/OTP (needs SMS), Q&A
 - [ ] Payments, comments, certificates, landing page
 
 ## Credits

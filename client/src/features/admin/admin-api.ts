@@ -106,8 +106,9 @@ export function useStats() {
   });
 }
 
-export function useUsers(query: UsersQuery) {
+export function useUsers(query: UsersQuery, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: [...adminKeys.users, query],
     queryFn: () =>
       api<{ users: UserListItem[] } & Page>("/admin/users", {
