@@ -1,7 +1,6 @@
 import { Link } from "react-router";
 import { ContactList } from "./contacts";
 import { LandingLogo } from "./landing-header";
-import { scrollToSection } from "./motion";
 import { useLandingText } from "./landing-text";
 
 export function LandingFooter() {
@@ -18,13 +17,12 @@ export function LandingFooter() {
         </h2>
         <p className="mt-3 text-(--l-text)">{text.footerText}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => scrollToSection("courses")}
+          <Link
+            to="/courses"
             className="inline-flex h-11 items-center rounded-lg bg-(--l-soft) px-5 text-[15px] font-medium text-(--l-ink) transition-[background-color,scale] duration-150 hover:bg-(--l-line) focus-visible:outline-2 focus-visible:outline-(--l-blue) active:scale-[0.97]"
           >
             {text.footerCourses}
-          </button>
+          </Link>
           <Link
             to="/login"
             className="inline-flex h-11 items-center rounded-lg bg-(--l-blue) px-5 text-[15px] font-medium text-white transition-[background-color,scale] duration-150 hover:bg-(--l-blue-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--l-blue) active:scale-[0.97]"

@@ -37,7 +37,7 @@
     },
     {
       "name": "Public site",
-      "description": "Read-only data for the landing page. No login: every request here is sent without cookies.",
+      "description": "Read-only data for the public site (landing, course catalog, course page, about us). No login: every request here is sent without cookies.",
       "item": [
         {
           "name": "Public courses",
@@ -47,7 +47,7 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/v1/public/courses?limit=4",
-            "description": "Published courses (course and category status true), most students first. Query: category_id, limit (1-24, default 8)."
+            "description": "Published courses (course, category and level status true), most students first. Query: category_id, level_id, search (title or category, up to 100 characters), page (from 1), limit (1-24, default 8)."
           },
           "event": [
             {
@@ -61,10 +61,12 @@
                   "  pm.expect(body.courses).to.be.an(\"array\");",
                   "  pm.expect(body.courses.length).to.be.at.most(4);",
                   "  pm.expect(body.total).to.be.a(\"number\");",
+                  "  pm.expect(body.page).to.eql(1);",
+                  "  pm.expect(body.limit).to.eql(4);",
                   "});",
                   "pm.test(\"Each course has the card fields\", () => {",
                   "  body.courses.forEach((course) => {",
-                  "    pm.expect(course).to.include.keys(\"id\", \"title\", \"description\", \"price\", \"banner\", \"category_id\", \"category\", \"level\", \"students_count\", \"lessons_count\", \"mentor\");",
+                  "    pm.expect(course).to.include.keys(\"id\", \"title\", \"description\", \"price\", \"banner\", \"category_id\", \"category\", \"level_id\", \"level\", \"students_count\", \"lessons_count\", \"mentor\");",
                   "    pm.expect(course.price).to.be.a(\"string\");",
                   "    pm.expect(course.students_count).to.be.a(\"number\");",
                   "  });",
@@ -75,7 +77,11 @@
                   "    pm.expect(Object.keys(course.mentor).sort()).to.eql([\"full_name\", \"id\", \"job\", \"profile_img\"]);",
                   "  });",
                   "});",
-                  "if (body.courses[0]) pm.collectionVariables.set(\"publicCategoryId\", body.courses[0].category_id);"
+                  "if (body.courses[0]) pm.collectionVariables.set(\"publicCategoryId\", body.courses[0].category_id);",
+                  "pm.collectionVariables.set(\"publicCourseId\", body.courses[0] ? body.courses[0].id : \"\");",
+                  "pm.collectionVariables.set(\"publicFirstId\", body.courses[0] ? body.courses[0].id : \"\");",
+                  "pm.collectionVariables.set(\"publicLevelId\", body.courses[0] ? body.courses[0].level_id : 1);",
+                  "pm.collectionVariables.set(\"publicSearch\", body.courses[0] ? body.courses[0].title.slice(0, 4) : \"a\");"
                 ]
               }
             }
@@ -101,6 +107,256 @@
                   "pm.test(\"Every course is in the asked category\", () => {",
                   "  const id = Number(pm.request.url.query.get(\"category_id\"));",
                   "  pm.response.json().courses.forEach((course) => pm.expect(course.category_id).to.eql(id));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public courses, search and level",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/public/courses?search={{publicSearch}}&level_id={{publicLevelId}}&limit=24",
+            "description": "search matches the course title or the category title (ILIKE). Uses the first four letters and the level of the first course above."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "const search = pm.collectionVariables.get(\"publicSearch\").toLowerCase();",
+                  "const levelId = Number(pm.collectionVariables.get(\"publicLevelId\"));",
+                  "pm.test(\"Every course matches the level and the search\", () => {",
+                  "  body.courses.forEach((course) => {",
+                  "    pm.expect(course.level_id).to.eql(levelId);",
+                  "    const text = (course.title + \" \" + course.category).toLowerCase();",
+                  "    pm.expect(text).to.include(search);",
+                  "  });",
+                  "});",
+                  "pm.test(\"The first course is found again\", () => {",
+                  "  const id = pm.collectionVariables.get(\"publicFirstId\");",
+                  "  if (!id) return;",
+                  "  pm.expect(body.courses.map((course) => course.id)).to.include(Number(id));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public courses, search finds nothing",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/public/courses?search=%25zz_no_such_course",
+            "description": "% and _ in the search are matched as letters, not as SQL wildcards, so this finds nothing."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Empty list, total 0\", () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.courses).to.eql([]);",
+                  "  pm.expect(body.total).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public courses, page 2",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/public/courses?page=2&limit=1",
+            "description": "Pagination: page 2 with one course per page is the second course of the list."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Page 2 shows a different course\", () => {",
+                  "  pm.expect(body.page).to.eql(2);",
+                  "  pm.expect(body.courses.length).to.be.at.most(1);",
+                  "  if (body.total < 2) return pm.expect(body.courses).to.eql([]);",
+                  "  pm.expect(body.courses[0].id).to.not.eql(Number(pm.collectionVariables.get(\"publicFirstId\")));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public course",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/public/courses/{{publicCourseId}}",
+            "description": "One published course for the course page: mentors, sections and lesson titles. No lesson videos, materials or answers. Inactive or missing courses → 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"publicCourseId\")) {",
+                  "  pm.test(\"No published course to open (empty database)\", () => pm.response.to.have.status(404));",
+                  "  return;",
+                  "}",
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const { course } = pm.response.json();",
+                  "pm.test(\"Has the course page fields\", () => {",
+                  "  pm.expect(course).to.include.keys(\"id\", \"title\", \"description\", \"price\", \"banner\", \"intro_video\", \"category\", \"level\", \"students_count\", \"lessons_count\", \"mentors\", \"sections\");",
+                  "  pm.expect(course.id).to.eql(Number(pm.collectionVariables.get(\"publicCourseId\")));",
+                  "  pm.expect(course.price).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Lessons are only ids and titles\", () => {",
+                  "  let count = 0;",
+                  "  course.sections.forEach((section) => {",
+                  "    pm.expect(Object.keys(section).sort()).to.eql([\"id\", \"lessons\", \"title\"]);",
+                  "    section.lessons.forEach((lesson) => {",
+                  "      pm.expect(Object.keys(lesson).sort()).to.eql([\"id\", \"title\"]);",
+                  "      count += 1;",
+                  "    });",
+                  "  });",
+                  "  pm.expect(count).to.eql(course.lessons_count);",
+                  "});",
+                  "pm.test(\"Mentors have no private fields\", () => {",
+                  "  course.mentors.forEach((mentor) => {",
+                  "    pm.expect(Object.keys(mentor).sort()).to.eql([\"full_name\", \"id\", \"job\", \"profile_img\"]);",
+                  "  });",
+                  "});",
+                  "pm.test(\"No lesson video links leak\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include(\"video_url\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public course, missing → 404",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/public/courses/2147483647",
+            "description": "A course id that does not exist (or is switched off)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"JSON error\", () => pm.expect(pm.response.json().error).to.eql(\"Course not found\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public course, bad id → 400",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/public/courses/abc",
+            "description": "zod checks the id in the URL."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Names the id\", () => pm.expect(pm.response.json().details).to.include.keys(\"id\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public levels",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/public/levels",
+            "description": "Levels that have at least one published course, for the catalog filter."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Levels with a course count\", () => {",
+                  "  const { levels } = pm.response.json();",
+                  "  pm.expect(levels).to.be.an(\"array\");",
+                  "  levels.forEach((level) => {",
+                  "    pm.expect(Object.keys(level).sort()).to.eql([\"courses_count\", \"id\", \"title\"]);",
+                  "    pm.expect(level.courses_count).to.be.above(0);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public stats",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/public/stats",
+            "description": "Real counts for the About us page: published courses and their categories and lessons, active mentors and students."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Five whole numbers\", () => {",
+                  "  const { stats } = pm.response.json();",
+                  "  pm.expect(Object.keys(stats).sort()).to.eql([\"categories\", \"courses\", \"lessons\", \"mentors\", \"students\"]);",
+                  "  Object.values(stats).forEach((value) => {",
+                  "    pm.expect(value).to.be.a(\"number\");",
+                  "    pm.expect(value).to.be.at.least(0);",
+                  "  });",
                   "});"
                 ]
               }
@@ -5590,6 +5846,22 @@
     {
       "key": "publicCategoryId",
       "value": "1"
+    },
+    {
+      "key": "publicCourseId",
+      "value": ""
+    },
+    {
+      "key": "publicFirstId",
+      "value": ""
+    },
+    {
+      "key": "publicLevelId",
+      "value": ""
+    },
+    {
+      "key": "publicSearch",
+      "value": ""
     }
   ]
 }

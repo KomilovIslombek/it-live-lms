@@ -139,21 +139,21 @@ only. To match the other screens pixel by pixel, the owner exports the
 frames as PNG (Figma → select frames → Export) into `docs/figma/`, or
 upgrades the Figma plan.
 
-| Figma page / section (frames)                                                                                                                                                         | Built?                                                                                                                                              |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Auth: Login, Registration (2), OTP (2), Reset password                                                                                                                                | Login only. Registration/OTP/reset need an SMS provider: not built                                                                                  |
-| 404                                                                                                                                                                                   | Built (own style)                                                                                                                                   |
-| Admin: Dashboard (2)                                                                                                                                                                  | Built; Figma shows 5 count cards (admins, mentors, assistants, students, courses), top bar with notifications, settings, language selector, profile |
-| Admin: Users → Mentors (7), Administrators (4), Assistants (5), Students (5)                                                                                                          | Built 2026-12-01: page per role, user profile page, edit dialog, Excel export                                                                       |
-| Admin: Courses (11), Course categories (5)                                                                                                                                            | Courses cards + create/edit; categories & levels page                                                                                               |
-| Admin: Sections (4), Lessons (4), Lesson materials/tasks/exams (12)                                                                                                                   | **API done, no screens**                                                                                                                            |
-| Admin: Profile (3)                                                                                                                                                                    | Built 2026-12-01 (`/admin/profile`; mentors and students have `/…/profile` too)                                                                     |
-| Admin: Payments (3), Comments (1)                                                                                                                                                     | Not built (no payments; no comments table)                                                                                                          |
-| Admin: Results (1)                                                                                                                                                                    | API done (`/courses/:id/results`), no screen                                                                                                        |
-| Mentor: Courses (10), Sections (2), "add in tabs" sections/lessons/materials/exams (8), Students (5), Assistants (5), Results (2), Questions/Q&A (2), Profile (3), Comments, Payments | My courses only; content API done; Q&A has no table                                                                                                 |
-| Student: Main (1), Video view (6 + sidebar), Mobile (10: Q&A, materials, task, result, quiz)                                                                                          | My courses + course page + mark done; **no lesson/video page, exams, homework**                                                                     |
-| Landing: Landing, Courses, Course single page (12), About us, Auth (7), Tablet (5), Mobile (6)                                                                                        | Landing built and live 2026-11-30; course page, about-us, auth pages not built                                                                      |
-| Certificate                                                                                                                                                                           | Not built                                                                                                                                           |
+| Figma page / section (frames)                                                                                                                                                         | Built?                                                                                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth: Login, Registration (2), OTP (2), Reset password                                                                                                                                | Login only. Registration/OTP/reset need an SMS provider: not built                                                                                                                                                                                                          |
+| 404                                                                                                                                                                                   | Built (own style)                                                                                                                                                                                                                                                           |
+| Admin: Dashboard (2)                                                                                                                                                                  | Built; Figma shows 5 count cards (admins, mentors, assistants, students, courses), top bar with notifications, settings, language selector, profile                                                                                                                         |
+| Admin: Users → Mentors (7), Administrators (4), Assistants (5), Students (5)                                                                                                          | Built 2026-12-01: page per role, user profile page, edit dialog, Excel export                                                                                                                                                                                               |
+| Admin: Courses (11), Course categories (5)                                                                                                                                            | Courses cards + create/edit; categories & levels page                                                                                                                                                                                                                       |
+| Admin: Sections (4), Lessons (4), Lesson materials/tasks/exams (12)                                                                                                                   | **API done, no screens**                                                                                                                                                                                                                                                    |
+| Admin: Profile (3)                                                                                                                                                                    | Built 2026-12-01 (`/admin/profile`; mentors and students have `/…/profile` too)                                                                                                                                                                                             |
+| Admin: Payments (3), Comments (1)                                                                                                                                                     | Not built (no payments; no comments table)                                                                                                                                                                                                                                  |
+| Admin: Results (1)                                                                                                                                                                    | API done (`/courses/:id/results`), no screen                                                                                                                                                                                                                                |
+| Mentor: Courses (10), Sections (2), "add in tabs" sections/lessons/materials/exams (8), Students (5), Assistants (5), Results (2), Questions/Q&A (2), Profile (3), Comments, Payments | My courses only; content API done; Q&A has no table                                                                                                                                                                                                                         |
+| Student: Main (1), Video view (6 + sidebar), Mobile (10: Q&A, materials, task, result, quiz)                                                                                          | My courses + course page + mark done; **no lesson/video page, exams, homework**                                                                                                                                                                                             |
+| Landing: Landing, Courses, Course single page (12), About us, Auth (7), Tablet (5), Mobile (6)                                                                                        | Landing, catalog (Courses), course page and About us built 2026-12-01 (PR #2, merged). Left out: the sign-up / OTP / payment modals (course page frames 02-09), comments, gallery and certificates on About us, the contact form (frame 11). Tablet frames not exported yet |
+| Certificate                                                                                                                                                                           | Not built                                                                                                                                                                                                                                                                   |
 
 **Done 2026-11-30 (steps 1-5 below):** homework backend (`3d80dad`);
 content editor for admins and mentors (course tabs: sections, students
@@ -235,6 +235,42 @@ webhook); the live site serves it, `/api/v1/public/courses` answers, and
 the landing renders at 1440 and 390 px (3D hero, real courses and
 mentors). Showcase: `docs/showcase/00-landing*.{png,jpg}`, the cover now
 leads with the landing, README shows it first.
+
+### Public pages (2026-12-01, side session, PR #2, merged)
+
+Asked through the parent session for the owner ("продолжай с оставшимися
+экранами из Figma"): the catalog, the course page and About us from the
+Figma Landing section.
+
+- **Figma frames saved offline** in `design/figma/` (Courses, Course single
+  page 01-11, About Us, Mobile 1-4; list with node ids in its README) and
+  `design/tokens.md`. The Figma MCP was still over its Starter limit on
+  2026-12-01 and the desktop Dev Mode MCP is off, so the frames came out
+  through Chrome: the file's `figma` plugin API in the page
+  (`node.exportAsync`), all frames packed into one download (Chrome blocks
+  a burst of separate downloads), split locally.
+- **Server:** `/public/courses` now takes `level_id`, `search` (title or
+  category, `%`/`_` escaped) and `page`, and answers `page`/`limit`;
+  new `GET /public/courses/:id` (zod params; mentors, sections with lesson
+  titles only; 404 when missing or switched off), `/public/levels`,
+  `/public/stats`. A level switched off now hides its courses too.
+  Postman **Public site**: 8 new requests. Whole collection on a scratch DB
+  with demo data: **194 requests, 365 assertions, 0 failed**.
+- **Client:** `PublicLayout` (header, footer, theme, title, hash scroll
+  that follows late layout) now wraps the landing and the new pages; routes
+  in `features/landing/public-routes.ts` (two lines in `router.tsx`).
+  `/courses`: search (300 ms debounce), level select, category chips,
+  load more (`useInfiniteQuery`, 9 per page), filters in the URL, empty
+  state with "clear filters". `/courses/:id`: blue band, sticky price card
+  (button → `/login`, no fake enrol/buy), mentors, curriculum accordion,
+  intro video dialog when the course has one, more courses of the
+  category, 404 state. `/about`: real text, live stats with a count-up,
+  roles, mentors. Header links are real routes now (Kurslar dropdown →
+  `/courses?category=`), the landing "see all" goes to the catalog, course
+  cards link to their page.
+- Checked with headless Edge at 1440 (uz, light) and 390 (en, dark), plus
+  filters, links, accordion, dropdown, `/#mentors` from another page and
+  the stats count-up. Client lint and build clean, server `tsc` clean.
 
 ### Users and profiles (2026-12-01, owner: "продолжай с оставшимися экранами из Figma")
 

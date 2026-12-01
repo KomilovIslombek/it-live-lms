@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Link } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { ChevronDown, Menu, Moon, Sun, UserRound } from "lucide-react";
 import {
   DropdownMenu,
@@ -17,9 +17,9 @@ import {
 } from "@/components/ui/sheet";
 import { useI18n, type Language } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import type { PublicCategory } from "./landing-api";
+import { usePublicCategories } from "./landing-api";
 import { useLandingText } from "./landing-text";
-import { scrollToSection, ScrollTrigger, useGSAP } from "./motion";
+import { ScrollTrigger, useGSAP } from "./motion";
 
 export function LandingLogo({ className }: { className?: string }) {
   return (
@@ -39,19 +39,25 @@ export function LandingLogo({ className }: { className?: string }) {
 const languageShort: Record<Language, string> = { uz: "O‘z", en: "En" };
 
 interface HeaderProps {
-  categories: PublicCategory[];
-  onPickCategory: (id: number | null) => void;
   dark: boolean;
   onToggleTheme: () => void;
 }
 
-export function LandingHeader({
-  categories,
-  onPickCategory,
-  dark,
-  onToggleTheme,
-}: HeaderProps) {
+type Section = "home" | "courses" | "about";
+
+function sectionOf(pathname: string): Section | null {
+  if (pathname === "/") return "home";
+  if (pathname.startsWith("/courses")) return "courses";
+  if (pathname === "/about") return "about";
+  return null;
+}
+
+export function LandingHeader({ dark, onToggleTheme }: HeaderProps) {
   const text = useLandingText();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const active = sectionOf(pathname);
+  const { data: categories = [] } = usePublicCategories();
   const { language, setLanguage } = useI18n();
   const headerRef = useRef<HTMLElement>(null);
 
@@ -70,12 +76,15 @@ export function LandingHeader({
   });
 
   const pick = (id: number | null) => {
-    onPickCategory(id);
-    scrollToSection("courses");
+    navigate(id ? `/courses?category=${id}` : "/courses");
   };
 
   const navLink =
     "relative py-2 text-[15px] font-medium text-(--l-text) transition-colors duration-150 hover:text-(--l-ink) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--l-blue) rounded-sm";
+  const activeLink =
+    "text-(--l-ink) after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-(--l-blue)";
+  const linkFor = (section: Section) =>
+    cn(navLink, active === section && activeLink);
 
   const themeLabel = dark ? text.themeLight : text.themeDark;
 
@@ -85,31 +94,28 @@ export function LandingHeader({
       className="landing-header sticky top-0 z-40 transition-[background-color,box-shadow] duration-200"
     >
       <div className="mx-auto flex h-[76px] max-w-[1280px] items-center gap-10 px-5 md:px-8">
-        <a
-          href="#home"
-          onClick={(event) => {
-            event.preventDefault();
-            scrollToSection("home");
-          }}
+        <Link
+          to="/"
           className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--l-blue)"
           aria-label="iTlive"
         >
           <LandingLogo />
-        </a>
+        </Link>
 
         <nav className="hidden items-center gap-9 lg:flex" aria-label="Main">
-          <a
-            href="#home"
-            className={cn(
-              navLink,
-              "text-(--l-ink) after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-(--l-blue)",
-            )}
+          <Link
+            to="/"
+            className={linkFor("home")}
+            aria-current={active === "home" ? "page" : undefined}
           >
             {text.navHome}
-          </a>
+          </Link>
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger
-              className={cn(navLink, "inline-flex items-center gap-1")}
+              className={cn(
+                linkFor("courses"),
+                "inline-flex items-center gap-1",
+              )}
             >
               {text.navCourses}
               <ChevronDown className="size-3.5" aria-hidden />
@@ -128,12 +134,16 @@ export function LandingHeader({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-          <a href="#about" className={navLink}>
+          <Link
+            to="/about"
+            className={linkFor("about")}
+            aria-current={active === "about" ? "page" : undefined}
+          >
             {text.navAbout}
-          </a>
-          <a href="#mentors" className={navLink}>
+          </Link>
+          <Link to="/#mentors" className={navLink}>
             {text.navMentors}
-          </a>
+          </Link>
           <a href="#contact" className={navLink}>
             {text.navContact}
           </a>
@@ -197,19 +207,33 @@ export function LandingHeader({
               </SheetHeader>
               <nav className="flex flex-col p-3" aria-label="Mobile">
                 {[
-                  ["home", text.navHome],
-                  ["courses", text.navCourses],
-                  ["about", text.navAbout],
-                  ["mentors", text.navMentors],
-                  ["contact", text.navContact],
-                ].map(([id, label]) => (
-                  <SheetClose asChild key={id}>
-                    <a
-                      href={`#${id}`}
-                      className="rounded-md px-3 py-3 text-base font-medium hover:bg-muted"
-                    >
-                      {label}
-                    </a>
+                  ["/", text.navHome],
+                  ["/courses", text.navCourses],
+                  ["/about", text.navAbout],
+                  ["/#mentors", text.navMentors],
+                  ["#contact", text.navContact],
+                ].map(([to, label]) => (
+                  <SheetClose asChild key={to}>
+                    {to.startsWith("#") ? (
+                      <a
+                        href={to}
+                        className="rounded-md px-3 py-3 text-base font-medium hover:bg-muted"
+                      >
+                        {label}
+                      </a>
+                    ) : (
+                      <Link
+                        to={to}
+                        className="rounded-md px-3 py-3 text-base font-medium hover:bg-muted aria-[current=page]:text-(--l-blue)"
+                        aria-current={
+                          sectionOf(to) !== null && sectionOf(to) === active
+                            ? "page"
+                            : undefined
+                        }
+                      >
+                        {label}
+                      </Link>
+                    )}
                   </SheetClose>
                 ))}
               </nav>

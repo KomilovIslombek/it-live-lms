@@ -229,6 +229,17 @@ local test database.
   [react-three-fiber](https://r3f.docs.pmnd.rs/) in its own lazy chunk (the
   page shows a CSS copy of it first). With `prefers-reduced-motion` there
   is no 3D and no scroll animation. Light and dark theme, Uzbek and English.
+- **Public pages** (same header, footer and themes as the landing): `/courses`
+  is the catalog (search, level select, category chips, "load more"; the
+  filters live in the URL, so a filtered list can be shared), `/courses/:id`
+  is the course page from the Figma (blue band, sticky price card, mentors,
+  the curriculum with lesson titles, an intro video when the course has one,
+  more courses of the same category), and `/about` has the platform's real
+  numbers from `/public/stats`, what each role does, and the mentors. The
+  Figma's sign-up, payment and comment modals, photo gallery and
+  certificates are left out: there is no backend or real content for them,
+  so the course button goes to the sign-in page. Figma frames:
+  `design/figma/`.
 - **Who may open what.** `RequireRole` asks `GET /auth/me` who is logged in.
   Logged out → `/login` (and back to the page after signing in); wrong
   role → that role's own home. The server still checks every request;
@@ -259,14 +270,17 @@ My profile, for every role, under `/api/v1/profile` (cookie needed):
 | PATCH  | `/`         | form-data or JSON: `full_name`, `email`, `job`, `experience`, `info`, social links, a `profile_img` file. Phone, role and status are not accepted here. Empty text clears a field |
 | PATCH  | `/password` | `{ current_password, new_password }` (8+). 400 with `details.current_password` when the current one is wrong; 204                                                                 |
 
-Public routes for the landing page, under `/api/v1/public`. No cookie
+Public routes for the landing, catalog, course and about pages, under `/api/v1/public`. No cookie
 needed, read-only, `Cache-Control: public, max-age=60`.
 
-| Method | Path          | Description                                                                                                                                                                  |
-| ------ | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GET    | `/courses`    | `?category_id=&limit=8` (1–24). Published courses (course and category active), most students first: price, banner, category, level, lesson and student counts, first mentor |
-| GET    | `/categories` | Active categories that have a published course, with `courses_count` (the filter chips)                                                                                      |
-| GET    | `/mentors`    | `?limit=12`. Active mentors: `id`, `full_name`, `job`, `profile_img` only, never phone or email                                                                              |
+| Method | Path           | Description                                                                                                                                                                                                                                                                                         |
+| ------ | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/courses`     | `?category_id=&level_id=&search=&page=1&limit=8` (1–24). Published courses (course, category and level active), most students first: price, banner, category, level, lesson and student counts, first mentor. `search` matches the title or the category; returns `{ courses, total, page, limit }` |
+| GET    | `/courses/:id` | One published course: description, banner, intro video, price, level, category, all its mentors, sections with lesson titles (no lesson videos or materials). 404 if missing or switched off, 400 for a bad id                                                                                      |
+| GET    | `/levels`      | Active levels that have a published course, with `courses_count` (the catalog filter)                                                                                                                                                                                                               |
+| GET    | `/stats`       | Counts for the about page: published courses, their categories and lessons, active mentors and students                                                                                                                                                                                             |
+| GET    | `/categories`  | Active categories that have a published course, with `courses_count` (the filter chips)                                                                                                                                                                                                             |
+| GET    | `/mentors`     | `?limit=12`. Active mentors: `id`, `full_name`, `job`, `profile_img` only, never phone or email                                                                                                                                                                                                     |
 
 Admin routes, all under `/api/v1/admin`. They need the cookie of a user
 with the `admin` role: 401 without a cookie, 403 for other roles.

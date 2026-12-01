@@ -1,165 +1,31 @@
 import { useRef } from "react";
-import { BookOpen, Users } from "lucide-react";
-import { initials } from "@/lib/format";
+import { Link } from "react-router";
 import { cn } from "@/lib/utils";
-import {
-  usePublicCourses,
-  type PublicCategory,
-  type PublicCourse,
-} from "./landing-api";
-import { useLandingText, type LandingText } from "./landing-text";
+import { CardSkeleton, CourseCard } from "./course-card";
+import { usePublicCourses, type PublicCategory } from "./landing-api";
+import { useLandingText } from "./landing-text";
 import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "./motion";
 
-const chipColors = [
-  "#22c55e",
-  "#ec4899",
-  "#ef4444",
-  "#f59e0b",
-  "#8b5cf6",
-  "#0ea5e9",
-];
-
-export const PREVIEW_LIMIT = 6;
-export const FULL_LIMIT = 24;
-
-function formatSum(price: string, text: LandingText) {
-  const value = Number(price);
-  if (!value) return text.free;
-  const whole = Math.round(value)
-    .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  return whole;
-}
-
-function MentorLine({
-  course,
-  text,
-}: {
-  course: PublicCourse;
-  text: LandingText;
-}) {
-  const mentor = course.mentor;
-  return (
-    <div className="flex items-center gap-2.5">
-      {mentor?.profile_img ? (
-        <img
-          src={mentor.profile_img}
-          alt=""
-          className="size-7 rounded-full object-cover"
-          loading="lazy"
-        />
-      ) : (
-        <span className="grid size-7 place-items-center rounded-full bg-(--l-soft) text-[11px] font-semibold text-(--l-text)">
-          {mentor ? initials(mentor.full_name) : "?"}
-        </span>
-      )}
-      <span className="truncate text-sm font-semibold text-(--l-ink)">
-        {mentor ? mentor.full_name : text.noMentor}
-      </span>
-    </div>
-  );
-}
-
-function CourseCard({
-  course,
-  text,
-}: {
-  course: PublicCourse;
-  text: LandingText;
-}) {
-  const chip = chipColors[course.category_id % chipColors.length];
-  const price = formatSum(course.price, text);
-  const isFree = !Number(course.price);
-  return (
-    <article
-      data-course-card
-      className="group flex flex-col overflow-hidden rounded-xl bg-(--l-surface) shadow-(--l-shadow)"
-    >
-      <div className="relative aspect-[16/10] overflow-hidden bg-(--l-soft)">
-        <img
-          src={course.banner}
-          alt=""
-          loading="lazy"
-          className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-        />
-        <span
-          className="absolute top-4 left-4 rounded-full px-3 py-1 text-xs font-medium text-white"
-          style={{ backgroundColor: chip }}
-        >
-          {course.category}
-        </span>
-      </div>
-      <div className="flex flex-1 flex-col p-5">
-        <MentorLine course={course} text={text} />
-        <h3 className="mt-4 text-lg leading-snug font-semibold text-(--l-ink)">
-          {course.title}
-        </h3>
-        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-(--l-text)">
-          {course.description}
-        </p>
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-(--l-faint)">
-          <span>{course.level}</span>
-          <span className="inline-flex items-center gap-1">
-            <BookOpen className="size-3.5" aria-hidden />
-            {course.lessons_count} {text.lessons}
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Users className="size-3.5" aria-hidden />
-            {course.students_count} {text.students}
-          </span>
-        </div>
-        <div className="mt-auto pt-5">
-          <p className="text-[13px] text-(--l-faint)">{text.coursePrice}</p>
-          <p className="mt-0.5 text-xl font-bold tracking-tight text-(--l-ink)">
-            {price}
-            {!isFree && (
-              <span className="ml-1 text-sm font-semibold uppercase">uzs</span>
-            )}
-          </p>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function CardSkeleton() {
-  return (
-    <div className="overflow-hidden rounded-xl bg-(--l-surface) shadow-(--l-shadow)">
-      <div className="aspect-[16/10] animate-pulse bg-(--l-soft)" />
-      <div className="space-y-3 p-5">
-        <div className="h-4 w-1/2 animate-pulse rounded bg-(--l-soft)" />
-        <div className="h-5 w-3/4 animate-pulse rounded bg-(--l-soft)" />
-        <div className="h-4 w-full animate-pulse rounded bg-(--l-soft)" />
-        <div className="h-6 w-1/3 animate-pulse rounded bg-(--l-soft)" />
-      </div>
-    </div>
-  );
-}
+const PREVIEW_LIMIT = 6;
 
 interface CoursesSectionProps {
   categories: PublicCategory[];
   categoryId: number | null;
   onCategory: (id: number | null) => void;
-  expanded: boolean;
-  onExpanded: (expanded: boolean) => void;
 }
 
 export function CoursesSection({
   categories,
   categoryId,
   onCategory,
-  expanded,
-  onExpanded,
 }: CoursesSectionProps) {
   const text = useLandingText();
   const root = useRef<HTMLElement>(null);
-  const limit = expanded ? FULL_LIMIT : PREVIEW_LIMIT;
   const { data, isPending, isError, refetch, isFetching } = usePublicCourses(
     categoryId,
-    limit,
+    PREVIEW_LIMIT,
   );
   const courses = data?.courses ?? [];
-  const total = data?.total ?? 0;
   const listKey = courses.map((course) => course.id).join(",");
 
   useGSAP(
@@ -288,17 +154,14 @@ export function CoursesSection({
           </p>
         )}
 
-        {(total > PREVIEW_LIMIT || expanded) && (
-          <div className="mt-12 flex justify-center">
-            <button
-              type="button"
-              onClick={() => onExpanded(!expanded)}
-              className="h-11 rounded-lg bg-(--l-blue) px-6 text-[15px] font-medium text-white transition-[background-color,scale] duration-150 hover:bg-(--l-blue-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--l-blue) active:scale-[0.97]"
-            >
-              {expanded ? text.showLess : text.showAll}
-            </button>
-          </div>
-        )}
+        <div className="mt-12 flex justify-center">
+          <Link
+            to={categoryId ? `/courses?category=${categoryId}` : "/courses"}
+            className="inline-flex h-11 items-center rounded-lg bg-(--l-blue) px-6 text-[15px] font-medium text-white transition-[background-color,scale] duration-150 hover:bg-(--l-blue-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--l-blue) active:scale-[0.97]"
+          >
+            {text.showAll}
+          </Link>
+        </div>
       </div>
     </section>
   );

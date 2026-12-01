@@ -17,6 +17,7 @@ import { StudentLessonPage } from "@/features/student/student-lesson-page";
 import { StudentExamPage } from "@/features/student/student-exam-page";
 import { SectionPage } from "@/features/content/section-page";
 import { LessonPage } from "@/features/content/lesson-page";
+import { publicRoutes } from "@/features/landing/public-routes";
 
 const contentRoutes = [
   { path: "courses/:courseId", element: <CoursePage /> },
@@ -95,5 +96,6 @@ export const router = createBrowserRouter([
       },
     ],
   },
+  ...publicRoutes,
   { path: "*", element: <NotFoundPage /> },
 ]);
