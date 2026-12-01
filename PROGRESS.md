@@ -293,6 +293,9 @@ Figma Landing section.
   fields, mentor's own profile.
 - Still not built from the Figma: payments, comments, Q&A,
   registration/OTP, certificates, notifications/settings buttons.
+- Pushed 2026-12-01 (`8ce624f..1e92d64`, owner: "Yes, push"). Render
+  auto-deployed it on its own (`dep-dc77037b9u1s7383m6t0`, live in 2 min):
+  the live bundle has the new screens, health ok.
 
 ### Client notes for the next session
 
