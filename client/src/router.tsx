@@ -5,6 +5,8 @@ import { LoginPage } from "@/features/auth/login-page";
 import { HomeRedirect, RequireRole } from "@/features/auth/require-role";
 import { DashboardPage } from "@/features/admin/dashboard-page";
 import { UsersPage } from "@/features/admin/users-page";
+import { UserPage } from "@/features/admin/user-page";
+import { MyProfilePage } from "@/features/users/my-profile-page";
 import { CoursesPage } from "@/features/admin/courses-page";
 import { CatalogPage } from "@/features/admin/catalog-page";
 import { MentorCoursesPage } from "@/features/mentor/mentor-courses-page";
@@ -39,6 +41,24 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <DashboardPage /> },
           { path: "users", element: <UsersPage /> },
+          { path: "users/:userId", element: <UserPage /> },
+          {
+            path: "mentors",
+            element: <UsersPage key="mentor" fixedRole="mentor" />,
+          },
+          {
+            path: "admins",
+            element: <UsersPage key="admin" fixedRole="admin" />,
+          },
+          {
+            path: "assistants",
+            element: <UsersPage key="assistant" fixedRole="assistant" />,
+          },
+          {
+            path: "students",
+            element: <UsersPage key="student" fixedRole="student" />,
+          },
+          { path: "profile", element: <MyProfilePage /> },
           { path: "courses", element: <CoursesPage /> },
           { path: "catalog", element: <CatalogPage /> },
           ...contentRoutes,
@@ -54,6 +74,7 @@ export const router = createBrowserRouter([
         element: <AppShell />,
         children: [
           { index: true, element: <MentorCoursesPage /> },
+          { path: "profile", element: <MyProfilePage /> },
           ...contentRoutes,
         ],
       },
@@ -67,6 +88,7 @@ export const router = createBrowserRouter([
         element: <AppShell />,
         children: [
           { index: true, element: <StudentCoursesPage /> },
+          { path: "profile", element: <MyProfilePage /> },
           { path: "courses/:courseId", element: <StudentCoursePage /> },
           { path: "lessons/:lessonId", element: <StudentLessonPage /> },
           { path: "exams/:examId", element: <StudentExamPage /> },

@@ -31,6 +31,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { applyServerErrors } from "@/lib/form-errors";
 import { useCreateUser } from "./admin-api";
 import { useT } from "@/lib/i18n";
+import type { Role } from "@/features/auth/auth-api";
 
 const userSchema = z.object({
   full_name: z.string().trim().min(1, "Enter the full name").max(255),
@@ -52,20 +53,22 @@ const userSchema = z.object({
 
 const fields = ["full_name", "phone", "password", "role", "email"] as const;
 
-const defaults = {
+const defaults: z.input<typeof userSchema> = {
   full_name: "",
   phone: "+998",
   password: "",
-  role: "student" as const,
+  role: "student",
   email: "",
 };
 
 export function UserFormDialog({
   open,
   onOpenChange,
+  role,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  role?: Role;
 }) {
   const t = useT();
   const createUser = useCreateUser();
@@ -76,8 +79,8 @@ export function UserFormDialog({
   const { errors } = form.formState;
 
   useEffect(() => {
-    if (open) form.reset(defaults);
-  }, [open, form]);
+    if (open) form.reset({ ...defaults, role: role ?? "student" });
+  }, [open, form, role]);
 
   const onSubmit = form.handleSubmit((values) =>
     createUser.mutate(values, {

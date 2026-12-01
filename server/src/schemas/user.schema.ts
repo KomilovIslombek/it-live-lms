@@ -16,6 +16,10 @@ export const listUsersQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(10),
 });
 
+export const exportUsersQuerySchema = listUsersQuerySchema
+  .pick({ role: true, search: true, status: true })
+  .extend({ lang: z.enum(["uz", "en"]).default("en") });
+
 const optionalText = z
   .string()
   .trim()
@@ -29,12 +33,22 @@ export const createUserSchema = z.object({
   phone: phoneSchema,
   password: z.string().min(8).max(72),
   role: roleSchema,
-  email: z.email().toLowerCase().nullable().optional(),
+  email: z
+    .preprocess(
+      (value) => (value === "" ? null : value),
+      z.email().toLowerCase().nullable(),
+    )
+    .optional(),
   status: formBoolean.optional(),
   job: optionalText,
   experience: formNumber(z.number().int().min(0).max(100)).optional(),
   website: optionalText,
-  info: z.string().trim().nullable().optional(),
+  info: z
+    .string()
+    .trim()
+    .nullable()
+    .optional()
+    .transform((value) => (value === "" ? null : value)),
   facebook: optionalText,
   telegram: optionalText,
   linkedin: optionalText,

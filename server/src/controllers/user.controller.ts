@@ -4,13 +4,16 @@ import {
   deleteUser as removeUser,
   findUserDetailsById,
   listUsers as findUsers,
+  listUsersForExport,
   updateUser as changeUser,
 } from "../services/user.service.js";
 import {
   createUserSchema,
+  exportUsersQuerySchema,
   listUsersQuerySchema,
   updateUserSchema,
 } from "../schemas/user.schema.js";
+import writeExcelFile from "write-excel-file/node";
 import { parseId, sendValidationError } from "../utils/http.js";
 import { deleteStoredFile, uploadedPath } from "../utils/upload.js";
 import {
@@ -51,6 +54,111 @@ export async function listUsers(req: Request, res: Response) {
     limit: parsed.data.limit,
     total,
   });
+}
+
+const exportHeaders = {
+  en: {
+    id: "ID",
+    full_name: "Full name",
+    phone: "Phone",
+    email: "Email",
+    role: "Role",
+    status: "Status",
+    job: "Job",
+    experience: "Experience (years)",
+    courses_count: "Courses",
+    created_at: "Joined",
+    active: "Active",
+    inactive: "Inactive",
+    roles: {
+      admin: "Admin",
+      mentor: "Mentor",
+      assistant: "Assistant",
+      student: "Student",
+    } as Record<string, string>,
+  },
+  uz: {
+    id: "ID",
+    full_name: "F.I.Sh.",
+    phone: "Telefon",
+    email: "Email",
+    role: "Rol",
+    status: "Holat",
+    job: "Kasbi",
+    experience: "Tajriba (yil)",
+    courses_count: "Kurslar",
+    created_at: "Qo‘shilgan",
+    active: "Faol",
+    inactive: "Nofaol",
+    roles: {
+      admin: "Administrator",
+      mentor: "Mentor",
+      assistant: "Assistent",
+      student: "O‘quvchi",
+    } as Record<string, string>,
+  },
+};
+
+export async function exportUsers(req: Request, res: Response) {
+  const parsed = exportUsersQuerySchema.safeParse(req.query);
+  if (!parsed.success) return sendValidationError(res, parsed.error);
+
+  const { lang, ...filter } = parsed.data;
+  const h = exportHeaders[lang];
+  const users = await listUsersForExport(filter);
+
+  const header = [
+    h.id,
+    h.full_name,
+    h.phone,
+    h.email,
+    h.role,
+    h.status,
+    h.job,
+    h.experience,
+    h.courses_count,
+    h.created_at,
+  ].map((value) => ({ value, fontWeight: "bold" as const }));
+
+  const rows = users.map((u) => [
+    u.id,
+    u.full_name,
+    u.phone ?? "",
+    u.email ?? "",
+    h.roles[u.role] ?? u.role,
+    u.status ? h.active : h.inactive,
+    u.job ?? "",
+    u.experience ?? "",
+    u.courses_count,
+    u.created_at,
+  ]);
+
+  const buffer = await writeExcelFile([header, ...rows], {
+    columns: [
+      { width: 6 },
+      { width: 28 },
+      { width: 16 },
+      { width: 26 },
+      { width: 14 },
+      { width: 10 },
+      { width: 22 },
+      { width: 12 },
+      { width: 9 },
+      { width: 17 },
+    ],
+    stickyRowsCount: 1,
+  }).toBuffer();
+
+  const day = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Tashkent",
+  }).format(new Date());
+  const name = `users-${filter.role ?? "all"}-${day}.xlsx`;
+  res.setHeader(
+    "Content-Type",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  );
+  res.setHeader("Content-Disposition", `attachment; filename="${name}"`);
+  return res.status(200).send(buffer);
 }
 
 export async function getUser(req: Request, res: Response) {
