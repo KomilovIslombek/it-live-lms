@@ -397,4 +397,36 @@ export const uz: Record<string, string> = {
   "This email is already used by another user":
     "Bu email boshqa foydalanuvchiga tegishli",
   "Already in use": "Allaqachon band",
+  "Q&A": "Savol-javoblar",
+  "Waiting for an answer": "Javob kutilmoqda",
+  "Deleted user": "O‘chirilgan foydalanuvchi",
+  Unanswered: "Javobsiz",
+  Answered: "Javob berilgan",
+  "No open questions": "Ochiq savollar yo‘q",
+  "No questions here": "Bu yerda savollar yo‘q",
+  "Questions students ask under the lessons of this course show up here.":
+    "O‘quvchilar ushbu kurs darslari ostida bergan savollar shu yerda ko‘rinadi.",
+  Answer: "Javob berish",
+  "Edit answer": "Javobni tahrirlash",
+  "Answer the question": "Savolga javob berish",
+  "Explain it so every student of the course understands":
+    "Kursdagi har bir o‘quvchi tushunadigan qilib tushuntiring",
+  "Send answer": "Javobni yuborish",
+  "Answer sent": "Javob yuborildi",
+  "Write an answer": "Javob yozing",
+  "The question and its answer disappear for every student of the course.":
+    "Savol va uning javobi kursdagi barcha o‘quvchilar uchun o‘chadi.",
+  "Question deleted": "Savol o‘chirildi",
+  "Write at least 3 characters": "Kamida 3 ta belgi yozing",
+  "Question sent. Your mentor will answer here.":
+    "Savol yuborildi. Mentoringiz shu yerda javob beradi.",
+  "Ask your mentor about this lesson":
+    "Ushbu dars bo‘yicha mentoringizdan so‘rang",
+  "Ask a question": "Savol berish",
+  "Ask the first one. Every student of the course sees the answer.":
+    "Birinchi savolni bering. Javobni kursdagi barcha o‘quvchilar ko‘radi.",
+  "An answered question can't be deleted":
+    "Javob berilgan savolni o‘chirib bo‘lmaydi",
+  "This question is not yours": "Bu savol sizniki emas",
+  "Question not found": "Savol topilmadi",
 };

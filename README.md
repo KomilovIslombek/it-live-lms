@@ -28,7 +28,7 @@ the client build runs `tsc` before Vite, so a type error fails the build.
 | Area           | What is used and how                                                                                                                                                                                                  |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | API            | Node.js 24, Express 5, layered as routes → controllers → zod schemas → services (SQL)                                                                                                                                 |
-| Database       | PostgreSQL 18, 21 tables, hand-written parameterized SQL with `pg` (no ORM), transactions, `updated_at` triggers, idempotent migrations, Asia/Tashkent time zone                                                      |
+| Database       | PostgreSQL 18, 22 tables, hand-written parameterized SQL with `pg` (no ORM), transactions, `updated_at` triggers, idempotent migrations, Asia/Tashkent time zone                                                      |
 | Auth and roles | Phone + password, bcrypt (cost 12), JWT in an httpOnly `SameSite=Lax` cookie, `requireRole` per panel, and course-level guards so a mentor only reaches their own courses and a student only enrolled, published ones |
 | Validation     | zod on every request body and query on the server, and matching zod schemas in the React forms; server field errors (400/409) show under the right input                                                              |
 | Files          | multer form-data uploads (banners, videos, materials, avatars) with extension and MIME checks, size limits, and clean-up of files from failed requests and deleted records                                            |
@@ -197,25 +197,25 @@ local test database.
 
 ## The client
 
-| Page                                                                      | Role               | What it does                                                                                                                                                                                                           |
-| ------------------------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                                                                       | logged out         | Public landing page from the Figma: hero with a 3D scene, popular courses with category filters, join cards, the online-study band with a dotted world map, mentors, footer. Logged-in users go to their panel instead |
-| `/login`                                                                  | everyone           | Phone + password, field errors, wrong-password and server-down messages                                                                                                                                                |
-| `/admin`                                                                  | admin              | Five count cards as in the Figma (administrators, mentors, assistants, students, courses), newest users and courses                                                                                                    |
-| `/admin/users`                                                            | admin              | All users: search (name, phone or email), role and status filters, pagination; add, edit, activate/deactivate, delete; **Export to Excel** with the same filters                                                       |
-| `/admin/mentors`, `/admin/admins`, `/admin/assistants`, `/admin/students` | admin              | The Figma's page per role (sidebar group Foydalanuvchilar): the same table for one role, with job and course counts for mentors and students, add with the role preset, Excel export of that role                      |
-| `/admin/users/:id`                                                        | admin              | A user's profile: photo, contacts, job, experience, about, social links, course count; edit (all fields, new password, photo upload), activate/deactivate, delete                                                      |
-| `/admin/courses`                                                          | admin              | Course cards with search, category and level filters, pagination; create and edit with a banner upload (form-data); delete with confirmation                                                                           |
-| `/admin/catalog`                                                          | admin              | Add and delete categories and levels (a course needs both)                                                                                                                                                             |
-| `/admin/courses/:id`, `/mentor/courses/:id`                               | admin, mentor      | Tabs: sections (add, edit, order, delete), students with progress (admin enrolls and unenrolls), mentors (admin links and unlinks), homework to review, exam results                                                   |
-| `…/sections/:id`                                                          | admin, mentor      | Lessons of a section with video upload                                                                                                                                                                                 |
-| `…/lessons/:id`                                                           | admin, mentor      | The lesson video and the Figma tabs Materiallar / Vazifalar / Imtihonlar: materials and tasks with files, exams with a questions editor (four answers, the correct one marked)                                         |
-| `/mentor`                                                                 | mentor             | My courses with section, lesson and student counts; each opens the course page above                                                                                                                                   |
-| `/student`                                                                | student            | My courses with progress bars                                                                                                                                                                                          |
-| `/student/courses/:id`                                                    | student            | Sections and lessons; mark a lesson as done or undo it, progress updates                                                                                                                                               |
-| `/student/lessons/:id`                                                    | student            | Video, materials to download, tasks with homework upload (text and files, history, status, score and mentor feedback), exams; the course lessons on the side                                                           |
-| `/student/exams/:id`                                                      | student            | Answer the questions, finish, see the score the server counted; try again                                                                                                                                              |
-| `/admin/profile`, `/mentor/profile`, `/student/profile`                   | everyone signed in | My profile (menu at the top right): edit my name, email, photo, job, about and links; change my password (current one required)                                                                                        |
+| Page                                                                      | Role               | What it does                                                                                                                                                                                                                                |
+| ------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                                                       | logged out         | Public landing page from the Figma: hero with a 3D scene, popular courses with category filters, join cards, the online-study band with a dotted world map, mentors, footer. Logged-in users go to their panel instead                      |
+| `/login`                                                                  | everyone           | Phone + password, field errors, wrong-password and server-down messages                                                                                                                                                                     |
+| `/admin`                                                                  | admin              | Five count cards as in the Figma (administrators, mentors, assistants, students, courses), newest users and courses                                                                                                                         |
+| `/admin/users`                                                            | admin              | All users: search (name, phone or email), role and status filters, pagination; add, edit, activate/deactivate, delete; **Export to Excel** with the same filters                                                                            |
+| `/admin/mentors`, `/admin/admins`, `/admin/assistants`, `/admin/students` | admin              | The Figma's page per role (sidebar group Foydalanuvchilar): the same table for one role, with job and course counts for mentors and students, add with the role preset, Excel export of that role                                           |
+| `/admin/users/:id`                                                        | admin              | A user's profile: photo, contacts, job, experience, about, social links, course count; edit (all fields, new password, photo upload), activate/deactivate, delete                                                                           |
+| `/admin/courses`                                                          | admin              | Course cards with search, category and level filters, pagination; create and edit with a banner upload (form-data); delete with confirmation                                                                                                |
+| `/admin/catalog`                                                          | admin              | Add and delete categories and levels (a course needs both)                                                                                                                                                                                  |
+| `/admin/courses/:id`, `/mentor/courses/:id`                               | admin, mentor      | Tabs: sections (add, edit, order, delete), students with progress (admin enrolls and unenrolls), mentors (admin links and unlinks), homework to review, Q&A, exam results                                                                   |
+| `…/sections/:id`                                                          | admin, mentor      | Lessons of a section with video upload                                                                                                                                                                                                      |
+| `…/lessons/:id`                                                           | admin, mentor      | The lesson video and the Figma tabs Materiallar / Vazifalar / Imtihonlar: materials and tasks with files, exams with a questions editor (four answers, the correct one marked)                                                              |
+| `/mentor`                                                                 | mentor             | My courses with section, lesson and student counts; each opens the course page above                                                                                                                                                        |
+| `/student`                                                                | student            | My courses with progress bars                                                                                                                                                                                                               |
+| `/student/courses/:id`                                                    | student            | Sections and lessons; mark a lesson as done or undo it, progress updates                                                                                                                                                                    |
+| `/student/lessons/:id`                                                    | student            | Video, materials to download, tasks with homework upload (text and files, history, status, score and mentor feedback), exams, Savol-javoblar (ask the mentor; every student of the course sees the answers); the course lessons on the side |
+| `/student/exams/:id`                                                      | student            | Answer the questions, finish, see the score the server counted; try again                                                                                                                                                                   |
+| `/admin/profile`, `/mentor/profile`, `/student/profile`                   | everyone signed in | My profile (menu at the top right): edit my name, email, photo, job, about and links; change my password (current one required)                                                                                                             |
 
 - **Language.** The interface follows the Figma in Uzbek (Latin), with an
   English switch in the top bar (`src/lib/i18n.ts`, dictionary in
@@ -333,6 +333,8 @@ create go under the parent, everything else uses the item's own id:
 | GET                | `/courses/:courseId/results`     | Every exam attempt in the course, newest first                                            |
 | GET                | `/courses/:courseId/submissions` | Homework sent in the course, pending first; `?status=pending                              | accepted | rejected` |
 | GET, PATCH         | `/submissions/:id`               | One homework; PATCH grades it: `{ "status": "accepted", "score": 90, "feedback": "..." }` |
+| GET                | `/courses/:courseId/qa`          | Students' questions in the course, unanswered first; `?status=answered\|unanswered`       |
+| PATCH, DELETE      | `/qa/:id`                        | Answer a question (`{ "answer": "..." }`, again to edit it) / delete it                   |
 
 A material and its files are saved in one transaction (all or nothing).
 Deleting a course, section or lesson deletes everything inside it.
@@ -391,6 +393,8 @@ that are switched on; anything else answers 403.
 | GET          | `/results`                   | All my exam attempts                                                                                          |
 | GET, POST    | `/exercises/:id/submissions` | My homework for an exercise / send one: `answer` and/or `files` (form-data, up to 10); each send is a new row |
 | GET          | `/submissions`               | All my homework with its status, score and feedback                                                           |
+| GET, POST    | `/lessons/:id/qa`            | Questions and answers of a lesson / ask one: `{ "question": "..." }` (3+ characters)                          |
+| DELETE       | `/qa/:id`                    | Delete my own question while it has no answer (409 after it is answered)                                      |
 
 Errors are always JSON: `{ "error": "..." }`, plus `details` for
 validation errors (400). The client gets only "Internal server error" for
@@ -424,20 +428,23 @@ postman collection run postman/it-live-lms.postman_collection.json \
 
 ## Database
 
-21 tables in two files, split so each one can be imported into
+22 tables in two files, split so each one can be imported into
 [drawSQL](https://drawsql.app) as a diagram (the free plan allows 15
 tables per diagram), plus one setup file:
 
 | File                                   | Contents                                              |
 | -------------------------------------- | ----------------------------------------------------- |
 | `drawsql-1-users-courses-payments.sql` | users, roles, courses, mentors, enrollments, payments |
-| `drawsql-2-course-content.sql`         | sections, lessons, materials, exams, progress         |
+| `drawsql-2-course-content.sql`         | sections, lessons, materials, exams, progress, Q&A    |
 | `setup-timezone-and-triggers.sql`      | Tashkent time zone, auto-updating `updated_at`        |
 
 Docker Compose loads all three automatically the first time the database
 starts with an empty volume. A database that already has data gets later
 changes from `docs/database/migrations/` (each file says how to run it):
-`001-course-mentors.sql` adds the mentor ↔ course link.
+`001-course-mentors.sql` adds the mentor ↔ course link,
+`002-exercise-submissions.sql` homework, `003-lesson-questions.sql` the
+lesson Q&A. The production start runs every migration (they are safe to
+run twice).
 
 ## What's built
 
@@ -470,7 +477,9 @@ changes from `docs/database/migrations/` (each file says how to run it):
 - [x] Deploy on Render
 - [x] User pages per role (mentors, admins, assistants, students), user
       profiles, editing users, my profile with password change, Excel export
-- [ ] Registration/OTP (needs SMS), Q&A
+- [x] Lesson Q&A (Savol-javoblar): students ask under a lesson, mentors
+      and admins answer from the course page
+- [ ] Registration/OTP (needs SMS)
 - [x] Public landing page from the Figma, with GSAP scroll motion and a 3D hero
 - [ ] Payments, comments, reviews, certificates
 

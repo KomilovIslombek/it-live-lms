@@ -108,6 +108,10 @@ Vite, some Tailwind and shadcn. Docker: theory from videos only.
 - To test compose without touching the user's containers: copy what's
   needed into the scratchpad and use another project name and port
   (`docker compose -p lmstest`, host port 55433), then `down -v`.
+- The scratch `initdb` cluster can be broken by a temp cleanup ("could
+  not open file base/1/..." on CREATE DATABASE): delete `pgdata` and
+  `initdb` it again (`-U lmstest -A trust -E UTF8`), then rebuild the demo
+  DB with `setup-db`, `seed` and `seed-demo` from the scratch `server/`.
 - To test SQL without touching the user's server: `initdb` a throwaway cluster in the scratchpad, start
   it on another port, run the files, stop it and delete it.
 - Postgres messages on this machine are in Russian.

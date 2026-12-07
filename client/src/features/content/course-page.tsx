@@ -10,6 +10,7 @@ import { SectionsTab } from "./sections-tab";
 import { MembersTab } from "./members-tab";
 import { HomeworkTab } from "./homework-tab";
 import { ResultsTab } from "./results-tab";
+import { CourseQaTab } from "@/features/qa/course-qa-tab";
 
 export function CoursePage() {
   const t = useT();
@@ -44,11 +45,12 @@ export function CoursePage() {
         ]}
       />
       <Tabs defaultValue="sections">
-        <TabsList className="mb-4 flex-wrap">
+        <TabsList className="mb-4 flex-wrap group-data-horizontal/tabs:h-auto">
           <TabsTrigger value="sections">{t("Sections")}</TabsTrigger>
           <TabsTrigger value="students">{t("Students")}</TabsTrigger>
           {isAdmin && <TabsTrigger value="mentors">{t("Mentors")}</TabsTrigger>}
           <TabsTrigger value="homework">{t("Homework")}</TabsTrigger>
+          <TabsTrigger value="qa">{t("Q&A")}</TabsTrigger>
           <TabsTrigger value="results">{t("Results")}</TabsTrigger>
         </TabsList>
         <TabsContent value="sections">
@@ -64,6 +66,9 @@ export function CoursePage() {
         )}
         <TabsContent value="homework">
           <HomeworkTab courseId={courseId} />
+        </TabsContent>
+        <TabsContent value="qa">
+          <CourseQaTab courseId={courseId} />
         </TabsContent>
         <TabsContent value="results">
           <ResultsTab courseId={courseId} />

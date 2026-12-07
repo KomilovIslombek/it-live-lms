@@ -25,6 +25,7 @@ import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { FileChips } from "@/features/content/content-ui";
 import { StatusBadge } from "@/features/content/homework-tab";
+import { LessonQa } from "@/features/qa/lesson-qa";
 import {
   useMyCourse,
   useMyLesson,
@@ -110,7 +111,7 @@ export function StudentLessonPage() {
           </div>
 
           <Tabs defaultValue="materials">
-            <TabsList>
+            <TabsList className="flex-wrap group-data-horizontal/tabs:h-auto">
               <TabsTrigger value="materials">
                 {t("Materials")} ({l.materials.length})
               </TabsTrigger>
@@ -120,6 +121,7 @@ export function StudentLessonPage() {
               <TabsTrigger value="exams">
                 {t("Exams")} ({l.exams.length})
               </TabsTrigger>
+              <TabsTrigger value="qa">{t("Q&A")}</TabsTrigger>
             </TabsList>
             <TabsContent value="materials" className="mt-4 space-y-3">
               {l.materials.length === 0 ? (
@@ -198,6 +200,9 @@ export function StudentLessonPage() {
                   </Card>
                 ))
               )}
+            </TabsContent>
+            <TabsContent value="qa" className="mt-4">
+              <LessonQa lessonId={l.id} />
             </TabsContent>
           </Tabs>
         </div>

@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-12-01
+Last updated: 2026-12-07
 
 ## Current step (2026-11-26): React client MVP, done
 
@@ -150,7 +150,7 @@ upgrades the Figma plan.
 | Admin: Profile (3)                                                                                                                                                                    | Built 2026-12-01 (`/admin/profile`; mentors and students have `/…/profile` too)                                                                                                                                                                                             |
 | Admin: Payments (3), Comments (1)                                                                                                                                                     | Not built (no payments; no comments table)                                                                                                                                                                                                                                  |
 | Admin: Results (1)                                                                                                                                                                    | API done (`/courses/:id/results`), no screen                                                                                                                                                                                                                                |
-| Mentor: Courses (10), Sections (2), "add in tabs" sections/lessons/materials/exams (8), Students (5), Assistants (5), Results (2), Questions/Q&A (2), Profile (3), Comments, Payments | My courses only; content API done; Q&A has no table                                                                                                                                                                                                                         |
+| Mentor: Courses (10), Sections (2), "add in tabs" sections/lessons/materials/exams (8), Students (5), Assistants (5), Results (2), Questions/Q&A (2), Profile (3), Comments, Payments | Course editor, students, homework, results; Q&A tab built 2026-12-07                                                                                                                                                                                                        |
 | Student: Main (1), Video view (6 + sidebar), Mobile (10: Q&A, materials, task, result, quiz)                                                                                          | My courses + course page + mark done; **no lesson/video page, exams, homework**                                                                                                                                                                                             |
 | Landing: Landing, Courses, Course single page (12), About us, Auth (7), Tablet (5), Mobile (6)                                                                                        | Landing, catalog (Courses), course page and About us built 2026-12-01 (PR #2, merged). Left out: the sign-up / OTP / payment modals (course page frames 02-09), comments, gallery and certificates on About us, the contact form (frame 11). Tablet frames not exported yet |
 | Certificate                                                                                                                                                                           | Not built                                                                                                                                                                                                                                                                   |
@@ -296,6 +296,33 @@ Figma Landing section.
 - Pushed 2026-12-01 (`8ce624f..1e92d64`, owner: "Yes, push"). Render
   auto-deployed it on its own (`dep-dc77037b9u1s7383m6t0`, live in 2 min):
   the live bundle has the new screens, health ok.
+
+### Lesson Q&A (2026-12-07, owner: "продолжай … не останавливаться")
+
+- Synced first: local `0485568` (PROGRESS note) rebased onto
+  `origin/main` after PR #2 (public pages, `c2773af`) → `481f8dd`.
+- New table `lesson_questions` (22 tables, 20 triggers), migration
+  `003-lesson-questions.sql`. Tested: a DB built from the old schema +
+  all migrations (twice) equals a fresh load (columns, FK rules, counts).
+  **Not applied to the owner's local Docker DB yet** (Docker was not
+  running): run the 003 command from CLAUDE.md next time. Render applies
+  it on start (`setup-db` runs every migration).
+- API: student `GET/POST /lessons/:id/qa`, `DELETE /qa/:id` (own,
+  unanswered only, else 403/409); content router (admin + mentor guard)
+  `GET /courses/:courseId/qa?status=`, `PATCH /qa/:id` (answer),
+  `DELETE /qa/:id`. Access kind `qa` in `access.service.ts`.
+- Client: `features/qa/` (api, `QuestionItem`, `CourseQaTab`,
+  `LessonQa`), tab "Savol-javoblar" on the course page and the student
+  lesson page; tab bars now wrap on mobile. 25 Uzbek strings.
+- Postman: 17 requests in Mentor and student (3, 4, 5). Whole collection
+  on a scratch DB with demo data: **222 requests, 413 assertions, 0
+  failed**. Browser: student asked (and got the 3-character error),
+  mentor answered (empty answer error first), student saw the answer
+  without a delete button; mobile 375 checked.
+- Still not built from the Figma: payments, comments, registration/OTP,
+  certificates, notifications/settings buttons. Free Render Postgres
+  expires 2026-12-27 (owner can't pay now): recreate a free one before
+  then and re-seed.
 
 ### Client notes for the next session
 
