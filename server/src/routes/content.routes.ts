@@ -48,6 +48,11 @@ import {
   gradeSubmission,
   listCourseSubmissions,
 } from "../controllers/submission.controller.js";
+import {
+  answerQuestion,
+  deleteQuestion as deleteLessonQuestion,
+  listCourseQuestions,
+} from "../controllers/qa.controller.js";
 import type { CourseGuard } from "../middleware/course-access.middleware.js";
 import { uploadAttachments, uploadLessonVideo } from "../utils/upload.js";
 
@@ -174,6 +179,14 @@ export function createContentRouter(guard: CourseGuard) {
   );
   router.get("/submissions/:id", guard("submission", "id"), getSubmission);
   router.patch("/submissions/:id", guard("submission", "id"), gradeSubmission);
+
+  router.get(
+    "/courses/:courseId/qa",
+    guard("course", "courseId"),
+    listCourseQuestions,
+  );
+  router.patch("/qa/:id", guard("qa", "id"), answerQuestion);
+  router.delete("/qa/:id", guard("qa", "id"), deleteLessonQuestion);
 
   return router;
 }

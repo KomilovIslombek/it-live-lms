@@ -1,5 +1,5 @@
 -- IT Live LMS: database diagram, part 2 of 2 (course content and learning)
--- 12 tables + 2 reference copies (users, courses) = 14. Import into drawsql.app as PostgreSQL.
+-- 13 tables + 2 reference copies (users, courses) = 15 (drawsql's free limit). Import into drawsql.app as PostgreSQL.
 -- "users" and "courses" here are short copies so the arrows have something
 -- to point to. Their full definitions live in drawsql-1-users-courses-payments.sql:
 -- edit them there, not here.
@@ -191,6 +191,24 @@ CREATE TABLE "submission_files"(
     "updated_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE "lesson_questions"(
+    "id" SERIAL PRIMARY KEY,
+    "lesson_id" INTEGER NOT NULL,
+    "user_id" INTEGER NOT NULL,
+    "question" TEXT NOT NULL,
+    "answer" TEXT NULL,
+    "answered_by" INTEGER NULL,
+    "answered_at" TIMESTAMPTZ NULL,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+COMMENT
+ON TABLE
+    "lesson_questions" IS 'Savol-javoblar: a student asks about a lesson, a mentor or admin answers. Every student of the course sees them';
+COMMENT
+ON COLUMN
+    "lesson_questions"."answer" IS 'Empty until a mentor or admin answers';
+
 -- Content belongs to its parent: deleting a course deletes its sections,
 -- their lessons, and everything inside them (CASCADE).
 ALTER TABLE
@@ -225,3 +243,9 @@ ALTER TABLE
     "exercise_submissions" ADD CONSTRAINT "exercise_submissions_graded_by_foreign" FOREIGN KEY("graded_by") REFERENCES "users"("id") ON DELETE SET NULL;
 ALTER TABLE
     "submission_files" ADD CONSTRAINT "submission_files_submission_id_foreign" FOREIGN KEY("submission_id") REFERENCES "exercise_submissions"("id") ON DELETE CASCADE;
+ALTER TABLE
+    "lesson_questions" ADD CONSTRAINT "lesson_questions_lesson_id_foreign" FOREIGN KEY("lesson_id") REFERENCES "lessons"("id") ON DELETE CASCADE;
+ALTER TABLE
+    "lesson_questions" ADD CONSTRAINT "lesson_questions_user_id_foreign" FOREIGN KEY("user_id") REFERENCES "users"("id") ON DELETE CASCADE;
+ALTER TABLE
+    "lesson_questions" ADD CONSTRAINT "lesson_questions_answered_by_foreign" FOREIGN KEY("answered_by") REFERENCES "users"("id") ON DELETE SET NULL;

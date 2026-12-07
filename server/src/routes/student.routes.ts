@@ -4,6 +4,11 @@ import {
   listMySubmissions,
   submitHomework,
 } from "../controllers/submission.controller.js";
+import {
+  askQuestion,
+  deleteMyQuestion,
+  listLessonQuestions,
+} from "../controllers/qa.controller.js";
 import { uploadSubmissionFiles } from "../utils/upload.js";
 import { requireAuth, requireRole } from "../middleware/auth.middleware.js";
 import { studentEnrolled as enrolled } from "../middleware/course-access.middleware.js";
@@ -48,6 +53,10 @@ router.post(
   submitHomework,
 );
 router.get("/submissions", listMySubmissions);
+
+router.get("/lessons/:id/qa", enrolled("lesson", "id"), listLessonQuestions);
+router.post("/lessons/:id/qa", enrolled("lesson", "id"), askQuestion);
+router.delete("/qa/:id", enrolled("qa", "id"), deleteMyQuestion);
 
 router.get("/results", listMyResults);
 

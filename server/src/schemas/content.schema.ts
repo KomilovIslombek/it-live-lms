@@ -110,3 +110,15 @@ export const listSubmissionsQuerySchema = z.object({
 export type SubmitHomeworkInput = z.infer<typeof submitHomeworkSchema> &
   WithFiles;
 export type GradeSubmissionInput = z.infer<typeof gradeSubmissionSchema>;
+
+export const askQuestionSchema = z.object({
+  question: z.string().trim().min(3).max(5000),
+});
+
+export const answerQuestionSchema = z.object({
+  answer: z.string().trim().min(1).max(10000),
+});
+
+export const listQuestionsQuerySchema = z.object({
+  status: z.enum(["answered", "unanswered"]).optional(),
+});

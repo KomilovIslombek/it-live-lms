@@ -5188,6 +5188,174 @@
               ]
             },
             {
+              "name": "Ask a question about the lesson",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/api/v1/student/lessons/{{lessonId}}/qa",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"question\": \"Why do we use const instead of let here?\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                      "const q = pm.response.json().question;",
+                      "pm.collectionVariables.set(\"qaId\", q.id);",
+                      "pm.test(\"Saved without an answer\", () => {",
+                      "  pm.expect(q.question).to.eql(\"Why do we use const instead of let here?\");",
+                      "  pm.expect(q.answer).to.eql(null);",
+                      "  pm.expect(q.lesson_id).to.eql(Number(pm.collectionVariables.get(\"lessonId\")));",
+                      "  pm.expect(q.student).to.be.a(\"string\");",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Ask a second question",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/api/v1/student/lessons/{{lessonId}}/qa",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"question\": \"Is there a recording of this lesson?\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                      "pm.collectionVariables.set(\"qa2Id\", pm.response.json().question.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Ask a too short question → 400",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/api/v1/student/lessons/{{lessonId}}/qa",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"question\": \"?\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Names the question field\", () => pm.expect(pm.response.json().details).to.have.property(\"question\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Questions of the lesson",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/student/lessons/{{lessonId}}/qa"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "const list = pm.response.json().questions;",
+                      "pm.test(\"Both questions, newest first\", () => {",
+                      "  pm.expect(list).to.have.length(2);",
+                      "  pm.expect(list[0].id).to.eql(pm.collectionVariables.get(\"qa2Id\"));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Delete my unanswered question",
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/api/v1/student/qa/{{qa2Id}}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Delete it again → 404",
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/api/v1/student/qa/{{qa2Id}}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
               "name": "Undo: lesson not done",
               "request": {
                 "method": "DELETE",
@@ -5435,6 +5603,237 @@
                   }
                 }
               ]
+            },
+            {
+              "name": "Unanswered questions of my course",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/mentor/courses/{{courseId}}/qa?status=unanswered"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "const list = pm.response.json().questions;",
+                      "pm.test(\"The student's question is waiting\", () => {",
+                      "  pm.expect(list.map((q) => q.id)).to.include(pm.collectionVariables.get(\"qaId\"));",
+                      "  list.forEach((q) => pm.expect(q.answer).to.eql(null));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Questions with status maybe → 400",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/mentor/courses/{{courseId}}/qa?status=maybe"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Questions of someone else's course → 403",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/mentor/courses/{{otherCourseId}}/qa"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Answer with empty text → 400",
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/api/v1/mentor/qa/{{qaId}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"answer\": \"  \"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Names the answer field\", () => pm.expect(pm.response.json().details).to.have.property(\"answer\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Answer the question",
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/api/v1/mentor/qa/{{qaId}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"answer\": \"const keeps the variable from being reassigned by accident.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "const q = pm.response.json().question;",
+                      "pm.test(\"Answered by the mentor\", () => {",
+                      "  pm.expect(q.answer).to.include(\"const keeps\");",
+                      "  pm.expect(q.answered_by).to.eql(pm.collectionVariables.get(\"mentorId\"));",
+                      "  pm.expect(q.answered_at).to.not.eql(null);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Only answered questions",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/mentor/courses/{{courseId}}/qa?status=answered"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Has the answered one\", () => pm.expect(pm.response.json().questions.map((q) => q.id)).to.include(pm.collectionVariables.get(\"qaId\")));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Log in as the student again",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/api/v1/auth/login",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phone\": \"{{studentPhone}}\",\n  \"password\": \"{{studentPassword}}\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Logged in as student\", () => pm.expect(pm.response.json().user.role).to.eql(\"student\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Student deletes an answered question → 409",
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/api/v1/student/qa/{{qaId}}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Student answers a question → 404",
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/api/v1/student/qa/{{qaId}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"answer\": \"I answer myself\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ]
             }
           ]
         },
@@ -5502,6 +5901,47 @@
                     "exec": [
                       "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
                       "pm.test(\"The accepted one is there\", () => pm.expect(pm.response.json().submissions.some((s) => s.status === \"accepted\")).to.be.true);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Questions as admin",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/admin/courses/{{courseId}}/qa"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"One answered question\", () => {",
+                      "  const list = pm.response.json().questions;",
+                      "  pm.expect(list).to.have.length(1);",
+                      "  pm.expect(list[0].answerer).to.be.a(\"string\");",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Delete the question as admin",
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/api/v1/admin/qa/{{qaId}}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));"
                     ]
                   }
                 }
@@ -5861,6 +6301,14 @@
     },
     {
       "key": "publicSearch",
+      "value": ""
+    },
+    {
+      "key": "qaId",
+      "value": ""
+    },
+    {
+      "key": "qa2Id",
       "value": ""
     }
   ]
